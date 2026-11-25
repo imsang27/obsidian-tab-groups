@@ -38,6 +38,8 @@
     "settings.removeEmptyGroupsDesc": "Wenn der letzte Tab einer Gruppe geschlossen wird, wird auch die Gruppe gelöscht, wie in Chrome. Wenn aus, bleibt die Gruppe erhalten und kann wieder verwendet werden.",
     "settings.lockGroupedTabs": "Gruppierte Tabs sperren",
     "settings.lockGroupedTabsDesc": "Verhindert, dass die Notiz in einem gruppierten Tab ersetzt wird. Eine von dort geöffnete Notiz (Link, Dateiexplorer, Schnellwechsler) öffnet sich in einem neuen Tab außerhalb der Gruppe; füge diesen Tab über das Tab-Menü zur Gruppe hinzu, um ihn zu behalten. Tabs werden nicht angeheftet und bleiben an ihrem Platz.",
+    "settings.openInGroup": "Neue Tabs in der aktuellen Gruppe öffnen",
+    "settings.openInGroupDesc": "Wenn der aktuelle Tab in einer Gruppe ist, kommt eine von dort in einem neuen Tab geöffnete Notiz (ein in neuem Tab geöffneter Link oder jede Notiz bei gesperrten Gruppentabs) in diese Gruppe. Der Befehl „Neuer Tab“ öffnet weiterhin am Ende, außerhalb von Gruppen.",
     "settings.suggestGroupName": "Namen und Farbe für neue Gruppen vorschlagen",
     "settings.suggestGroupNameDesc": "Trägt den Ordner der Notiz des Tabs als Namen ein und wählt eine Farbe nach diesem Namen, sodass derselbe Ordner dieselbe Farbe bekommt. Beides lässt sich noch ändern.",
     "settings.groups": "Tab-Gruppen",

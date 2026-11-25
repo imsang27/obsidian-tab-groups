@@ -38,6 +38,8 @@
     "settings.removeEmptyGroupsDesc": "Quand le dernier onglet d'un groupe est fermé, le groupe est aussi supprimé, comme dans Chrome. Désactivé, le groupe est conservé pour être réutilisé.",
     "settings.lockGroupedTabs": "Verrouiller les onglets groupés",
     "settings.lockGroupedTabsDesc": "Empêche que la note d'un onglet groupé soit remplacée. Une note ouverte depuis cet onglet (lien, explorateur de fichiers, sélecteur rapide) s'ouvre dans un nouvel onglet hors du groupe ; ajoutez cet onglet au groupe depuis le menu de l'onglet pour le garder. Les onglets ne sont pas épinglés et restent à leur place.",
+    "settings.openInGroup": "Ouvrir les nouveaux onglets dans le groupe actuel",
+    "settings.openInGroupDesc": "Quand l'onglet actuel fait partie d'un groupe, une note ouverte depuis celui-ci dans un nouvel onglet (un lien ouvert dans un nouvel onglet, ou toute note quand les onglets de groupe sont verrouillés) rejoint ce groupe. La commande Nouvel onglet ouvre toujours à la fin, hors des groupes.",
     "settings.suggestGroupName": "Suggérer un nom et une couleur pour les nouveaux groupes",
     "settings.suggestGroupNameDesc": "Remplit le nom avec le dossier de la note de l'onglet et choisit une couleur d'après ce nom, pour qu'un même dossier ait toujours la même couleur. Vous pouvez toujours les changer.",
     "settings.groups": "Groupes d'onglets",
