@@ -2,8 +2,9 @@ import { Notice, WorkspaceLeaf, WorkspaceSplit } from 'obsidian';
 import type TabGroupsPlugin from './main';
 import { t } from './i18n';
 import { internal } from './internal';
+import { reopenGroup } from './group-actions';
 import { SavedTab, renameSavedTabs, savedTabFile, snapshotLeaf } from './saved-tabs';
-import { GroupSetNameModal } from './ui/group-modals';
+import { ChoiceModal, GroupSetNameModal } from './ui/group-modals';
 
 // ✨ 그룹 세트: 옵시디언의 작업 공간(Workspaces)처럼, 지금 그룹 구성을 이름 붙여 저장했다가 다시 엽니다.
 // 그룹마다 이름·색·접힘 상태와 탭(노트 경로·화면 상태)을 기억합니다. (data.json에 저장)
@@ -52,9 +53,81 @@ export async function deleteGroupSet(plugin: TabGroupsPlugin, name: string) {
     await plugin.saveSettings();
 }
 
+// ✨ 세트를 엽니다. 세트의 그룹과 이름이 같은 그룹이 이미 있으면(열렸거나 숨김) 먼저 물어봅니다.
+// 합치기: 그 그룹에 아직 없는 탭만 더함 / 다시 열기: 지금처럼 새 그룹으로 엶 / 취소
+export function openGroupSetWithPrompt(plugin: TabGroupsPlugin, set: GroupSet) {
+    const existing = matchingGroups(plugin, set);
+    if (existing.size === 0) {
+        void openGroupSet(plugin, set);
+        return;
+    }
+    const names = [...existing.keys()].map(i => `"${set.groups[i]!.name}"`).join(', ');
+    new ChoiceModal(plugin.app, t('setOpen.title'), t('setOpen.desc', { name: set.name, groups: names }), [
+        { text: t('setOpen.merge'), cta: true, onClick: () => openGroupSet(plugin, set, existing) },
+        { text: t('setOpen.openAgain'), onClick: () => openGroupSet(plugin, set) },
+    ]).open();
+}
+
+// 💡 세트의 그룹(순번)마다 이름이 같은 지금 그룹 (이름 없는 그룹은 맞추지 않고, 지금 그룹 하나는 한 번만 짝지음)
+function matchingGroups(plugin: TabGroupsPlugin, set: GroupSet): Map<number, string> {
+    const matches = new Map<number, string>();
+    const used = new Set<string>();
+    set.groups.forEach((saved, i) => {
+        if (!saved.name) return;
+        const match = [...plugin.groups.entries()].find(([id, group]) => group.name === saved.name && !used.has(id));
+        if (!match) return;
+        matches.set(i, match[0]);
+        used.add(match[0]);
+    });
+    return matches;
+}
+
+// 💡 같은 탭인지 (같은 종류의 화면에 같은 노트)
+const tabKey = (tab: SavedTab) => `${tab.type}:${savedTabFile(tab) ?? ''}`;
+
+// 💡 세트의 탭 중 그 그룹에 아직 없는 탭만 그룹 끝에 더함. 숨은 그룹은 기억한 탭에 더한 뒤 다시 엶
+async function mergeIntoGroup(plugin: TabGroupsPlugin, groupId: string, saved: GroupSetGroup): Promise<{ missing: number; first: WorkspaceLeaf | null }> {
+    const group = plugin.groups.get(groupId)!;
+    if (plugin.isGroupHidden(groupId)) {
+        const have = new Set(group.tabs.map(tabKey));
+        group.tabs.push(...saved.tabs.filter(tab => !have.has(tabKey(tab))).map(tab => ({ ...tab, state: tab.state && { ...tab.state } })));
+        await reopenGroup(plugin, groupId);
+        return { missing: 0, first: plugin.groupLeaves(groupId)[0] ?? null };
+    }
+
+    const workspace = plugin.app.workspace;
+    const leaves = plugin.groupLeaves(groupId);
+    const have = new Set(leaves.map(leaf => tabKey(snapshotLeaf(leaf))));
+    let last: WorkspaceLeaf | null = leaves[leaves.length - 1] ?? null;
+    // 💡 탭이 하나도 없는 그룹이면 지금 탭 묶음 끝에
+    const anchor = last ?? workspace.getMostRecentLeaf();
+    const parent = anchor ? internal(anchor).parent : null;
+    let missing = 0;
+    let first: WorkspaceLeaf | null = null;
+    for (const tab of saved.tabs) {
+        if (have.has(tabKey(tab))) continue;
+        const file = savedTabFile(tab);
+        if (file && !plugin.app.vault.getAbstractFileByPath(file)) {
+            missing++;
+            continue;
+        }
+        const index = parent ? (last ? parent.children.indexOf(last) + 1 : parent.children.length) : 0;
+        const leaf = parent
+            ? workspace.createLeafInParent(parent as unknown as WorkspaceSplit, index)
+            : workspace.getLeaf('tab');
+        plugin.leafGroupMap.set(leaf, groupId);
+        await leaf.setViewState({ type: tab.type, state: tab.state, active: false });
+        have.add(tabKey(tab));
+        last = leaf;
+        first ??= leaf;
+    }
+    return { missing, first };
+}
+
 // ✨ 세트의 그룹들을 지금 탭 묶음 끝에 새로 엽니다. (지금 있는 그룹은 그대로 둠)
+// merge에 든 그룹(세트 안의 순번 → 지금 그룹)은 새로 만들지 않고 그 그룹에 합칩니다.
 // 지워진 노트는 건너뛰고 알려 주며, 저장할 때 접혀 있던 그룹은 연 뒤 다시 접습니다.
-export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet) {
+export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet, merge = new Map<number, string>()) {
     const workspace = plugin.app.workspace;
     const anchor = workspace.getMostRecentLeaf();
     const parent = anchor ? internal(anchor).parent : null;
@@ -63,6 +136,13 @@ export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet) {
     let first: WorkspaceLeaf | null = null;
     const collapse: string[] = [];
     for (const [i, saved] of set.groups.entries()) {
+        const target = merge.get(i);
+        if (target) {
+            const merged = await mergeIntoGroup(plugin, target, saved);
+            missing += merged.missing;
+            first ??= merged.first;
+            continue;
+        }
         const groupId = `group-${Date.now()}-${i}`;
         let opened = 0;
         for (const tab of saved.tabs) {
