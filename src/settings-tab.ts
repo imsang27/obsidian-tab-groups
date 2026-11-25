@@ -3,6 +3,7 @@ import type TabGroupsPlugin from './main';
 import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t } from './i18n';
 import { GroupStyle } from './group-style';
 import type { LabelTabCount } from './settings';
+import { GROUP_LIST_MODES, GroupListMode } from './group-list';
 import { confirmDeleteGroup, reopenGroup } from './group-actions';
 import { GroupSet, deleteGroupSet, openGroupSet, saveGroupSet } from './group-sets';
 import { onEnter } from './ui/group-modals';
@@ -52,6 +53,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
+            },
+            {
+                name: t('settings.groupList'),
+                desc: t('settings.groupListDesc'),
+                render: (setting: Setting) => this.renderGroupListSwitch(setting),
             },
             {
                 type: 'list',
@@ -148,6 +154,10 @@ export class TabGroupsSettingTab extends PluginSettingTab {
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.suggestGroupName)
                 .onChange(value => { void this.changeSuggestGroupName(value); }));
+
+        this.renderGroupListSwitch(new Setting(containerEl)
+            .setName(t('settings.groupList'))
+            .setDesc(t('settings.groupListDesc')));
 
         this.displayGroups(containerEl);
         this.displayGroupSets(containerEl);
@@ -325,6 +335,36 @@ export class TabGroupsSettingTab extends PluginSettingTab {
     async changeLockGroupedTabs(enabled: boolean) {
         this.plugin.settings.lockGroupedTabs = enabled;
         await this.plugin.saveSettings();
+    }
+
+    // 💡 그룹 목록 자리: 켜기·끄기가 아니라 세 가지 중 하나라서, 세 칸짜리 스위치로 고릅니다. (리본 버튼 | 끄기 | 사이드바 패널)
+    renderGroupListSwitch(setting: Setting) {
+        const labels: Record<GroupListMode, string> = {
+            ribbon: t('settings.groupListRibbon'),
+            off: t('settings.groupListOff'),
+            panel: t('settings.groupListPanel'),
+        };
+        const wrap = setting.controlEl.createDiv({ cls: 'tab-group-switch', attr: { role: 'radiogroup', 'aria-label': t('settings.groupList') } });
+        const buttons = GROUP_LIST_MODES.map(mode => {
+            const button = wrap.createEl('button', { cls: 'tab-group-switch-option', text: labels[mode], attr: { role: 'radio', 'data-mode': mode } });
+            button.addEventListener('click', () => {
+                select(mode);
+                void this.changeGroupList(mode);
+            });
+            return button;
+        });
+        const select = (mode: GroupListMode) => buttons.forEach(button => {
+            const on = button.getAttribute('data-mode') === mode;
+            button.toggleClass('is-active', on);
+            button.setAttribute('aria-checked', String(on));
+        });
+        select(this.plugin.settings.groupList);
+    }
+
+    async changeGroupList(mode: GroupListMode) {
+        this.plugin.settings.groupList = mode;
+        await this.plugin.saveSettings();
+        await this.plugin.groupList.apply();
     }
 
     async changeSuggestGroupName(enabled: boolean) {

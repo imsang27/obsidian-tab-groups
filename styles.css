@@ -673,3 +673,46 @@ html body.tab-group-vt-dropping .tree-item.vt-is-being-dragged-over:not(#tab-gro
 html body.tab-group-vt-dropping .tree-item.vt-is-being-dragged-over:not(#tab-groups) .is-tab-slot::before {
     background: none;
 }
+
+/* ✨ 그룹 목록 자리를 고르는 세 칸짜리 스위치 (설정 화면) */
+.tab-group-switch {
+    display: inline-flex;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+}
+
+.tab-group-switch .tab-group-switch-option {
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: var(--size-4-1) var(--size-4-3);
+}
+
+.tab-group-switch .tab-group-switch-option + .tab-group-switch-option {
+    border-left: 1px solid var(--background-modifier-border);
+}
+
+.tab-group-switch .tab-group-switch-option.is-active {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+/* ✨ 사이드바의 그룹 목록: 줄마다 그룹 색 점, 이름, 탭 수 */
+.tab-group-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-2);
+}
+
+.tab-group-list-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--tab-group-color);
+}
+
+.tab-group-list-item.is-hidden-group {
+    opacity: 0.6;
+}

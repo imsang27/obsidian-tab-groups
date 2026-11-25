@@ -253,4 +253,30 @@ describe('settings tab', function () {
         // 열린 탭은 그대로
         expect(await groupCount()).toBe(1);
     });
+
+    // 💡 그룹 목록 자리: 세 칸짜리 스위치 (리본 버튼 | 끄기 | 사이드바 패널) (#109)
+    it('chooses where the group list goes with a three-way switch', async function () {
+        await resetWorkspace(['Alpha', 'Beta']);
+        await createGroup('Alpha', 'Work');
+        await openSettings();
+        const option = (text: string) => settingItem('Group list').$(`button=${text}`);
+        await expect(option('Off')).toHaveElementClass('is-active');
+
+        await option('Ribbon button').click();
+        await expect(option('Ribbon button')).toHaveElementClass('is-active');
+        await expect(option('Off')).not.toHaveElementClass('is-active');
+        expect(await savedSetting('groupList')).toBe('ribbon');
+        await inMainWindow(() => expect($('.tab-group-list-ribbon')).toBeDisplayed());
+
+        await option('Sidebar panel').click();
+        expect(await savedSetting('groupList')).toBe('panel');
+        await inMainWindow(async () => {
+            await expect($('.tab-group-list-ribbon')).not.toBeDisplayed();
+            await $('.tab-group-list-item').waitForExist({ timeoutMsg: 'no group list panel' });
+        });
+
+        await option('Off').click();
+        expect(await savedSetting('groupList')).toBe('off');
+        await inMainWindow(() => browser.waitUntil(async () => !(await $('.tab-group-list-item').isExisting()), { timeoutMsg: 'the panel stayed open' }));
+    });
 });
