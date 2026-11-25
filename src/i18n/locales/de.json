@@ -70,6 +70,8 @@
     "notice.noFolderGroups": "In diesem Bereich hat kein Ordner zwei oder mehr Tabs ohne Gruppe.",
     "confirm.deleteTitle": "Gruppe löschen",
     "confirm.deleteDesc": "{count} geöffnete Tabs schließen und die Gruppe \"{name}\" löschen?",
+    "confirm.deleteSetTitle": "Set löschen",
+    "confirm.deleteSetDesc": "Das Set \"{name}\" löschen? Das kann nicht rückgängig gemacht werden. Offene Tabs bleiben unverändert.",
     "confirm.delete": "Löschen",
     "confirm.cancel": "Abbrechen",
     "command.saveSet": "Aktuelle Gruppen als Set speichern",

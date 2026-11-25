@@ -1,6 +1,6 @@
 import { $, $$, browser, expect } from '@wdio/globals';
 import { Key } from 'webdriverio';
-import { addToGroup, choose, createGroup, groupCount, label, resetWorkspace, runCommand, tab, tabs, waitForMembers, selectTab } from '../helpers';
+import { addToGroup, choose, clickButton, createGroup, groupCount, label, resetWorkspace, runCommand, tab, tabs, waitForMembers, selectTab } from '../helpers';
 
 // 💡 그룹 세트: 그룹 구성을 이름 붙여 저장했다가 다시 엽니다.
 // 시작: [Work] Alpha Beta | [Play] Gamma | Delta
@@ -80,6 +80,15 @@ describe('group sets', function () {
         await saveSet('Morning');
         await runCommand('Tab Groups: Delete a saved group set');
         await choose('Morning');
+        // 💡 지우기 전에 확인 창 (#113): 취소하면 그대로, 삭제를 누르면 지움
+        await $('.modal').$('button=Cancel').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting the set' });
+        await clickButton('Cancel');
+        await browser.pause(300);
+        expect(await savedSets()).toHaveLength(1);
+
+        await runCommand('Tab Groups: Delete a saved group set');
+        await choose('Morning');
+        await clickButton('Delete');
         await browser.waitUntil(async () => (await savedSets()).length === 0, { timeoutMsg: 'the set was not deleted' });
     });
 

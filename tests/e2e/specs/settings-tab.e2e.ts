@@ -248,6 +248,10 @@ describe('settings tab', function () {
         });
 
         await settingItem('Trip').$('button=Delete set').click();
+        // 💡 지우기 전에 확인 창 (#113)
+        const confirm = $('(//div[contains(@class, "modal-container")])[last()]');
+        await confirm.$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting the set' });
+        await confirm.$('button=Delete').click();
         await browser.waitUntil(async () => (await setNames()).length === 0, { timeoutMsg: 'the set was not deleted' });
         await expect($('//div[contains(@class, "mod-settings")]//*[contains(text(), "No saved sets yet.")]')).toBeDisplayed();
         // 열린 탭은 그대로

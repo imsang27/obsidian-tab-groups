@@ -70,6 +70,8 @@
     "notice.noFolderGroups": "このペインには、グループに入っていないタブが2つ以上あるフォルダーがありません。",
     "confirm.deleteTitle": "グループを削除",
     "confirm.deleteDesc": "開いているタブ {count} 個を閉じて「{name}」グループを削除しますか？",
+    "confirm.deleteSetTitle": "セットを削除",
+    "confirm.deleteSetDesc": "セット「{name}」を削除しますか？元に戻せません。開いているタブはそのままです。",
     "confirm.delete": "削除",
     "confirm.cancel": "キャンセル",
     "command.saveSet": "現在のグループをセットとして保存",

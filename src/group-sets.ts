@@ -3,7 +3,7 @@ import type TabGroupsPlugin from './main';
 import { t } from './i18n';
 import { internal } from './internal';
 import { SavedTab, renameSavedTabs, savedTabFile, snapshotLeaf } from './saved-tabs';
-import { GroupSetNameModal } from './ui/group-modals';
+import { ConfirmModal, GroupSetNameModal } from './ui/group-modals';
 
 // ✨ 그룹 세트: 옵시디언의 작업 공간(Workspaces)처럼, 지금 그룹 구성을 이름 붙여 저장했다가 다시 엽니다.
 // 그룹마다 이름·색·접힘 상태와 탭(노트 경로·화면 상태)을 기억합니다. (data.json에 저장)
@@ -50,6 +50,14 @@ export function promptSaveGroupSet(plugin: TabGroupsPlugin) {
 export async function deleteGroupSet(plugin: TabGroupsPlugin, name: string) {
     plugin.settings.groupSets = plugin.settings.groupSets.filter(set => set.name !== name);
     await plugin.saveSettings();
+}
+
+// 💡 세트를 지우기 전에 확인 (되돌릴 수 없어서. 그룹 삭제와 같은 확인 창, #113)
+export function confirmDeleteGroupSet(plugin: TabGroupsPlugin, name: string) {
+    new ConfirmModal(plugin.app, t('confirm.deleteSetTitle'), t('confirm.deleteSetDesc', { name }), t('confirm.delete'), async () => {
+        await deleteGroupSet(plugin, name);
+        new Notice(t('notice.setDeleted', { name }));
+    }).open();
 }
 
 // ✨ 세트의 그룹들을 지금 탭 묶음 끝에 새로 엽니다. (지금 있는 그룹은 그대로 둠)

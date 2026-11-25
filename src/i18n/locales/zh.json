@@ -70,6 +70,8 @@
     "notice.noFolderGroups": "此窗格中没有包含两个或以上未分组标签页的文件夹。",
     "confirm.deleteTitle": "删除组",
     "confirm.deleteDesc": "关闭 {count} 个已打开的标签页并删除组“{name}”？",
+    "confirm.deleteSetTitle": "删除集合",
+    "confirm.deleteSetDesc": "删除集合“{name}”？此操作无法撤销。已打开的标签页保持不变。",
     "confirm.delete": "删除",
     "confirm.cancel": "取消",
     "command.saveSet": "将当前组保存为组集",

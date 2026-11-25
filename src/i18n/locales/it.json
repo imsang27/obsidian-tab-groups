@@ -70,6 +70,8 @@
 	"notice.noFolderGroups": "Nessuna cartella ha due o più schede non raggruppate in questo riquadro.",
 	"confirm.deleteTitle": "Elimina gruppo",
 	"confirm.deleteDesc": "Chiudere le schede aperte ({count}) ed eliminare il gruppo \"{name}\"?",
+	"confirm.deleteSetTitle": "Elimina set",
+	"confirm.deleteSetDesc": "Eliminare il set \"{name}\"? L'operazione non si può annullare. Le schede aperte restano come sono.",
 	"confirm.delete": "Elimina",
 	"confirm.cancel": "Annulla",
 	"command.saveSet": "Salva i gruppi attuali come set",

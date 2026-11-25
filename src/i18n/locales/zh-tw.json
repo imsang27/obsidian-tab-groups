@@ -70,6 +70,8 @@
     "notice.noFolderGroups": "此窗格中沒有包含兩個以上未分組分頁的資料夾。",
     "confirm.deleteTitle": "刪除群組",
     "confirm.deleteDesc": "關閉 {count} 個已開啟的分頁並刪除「{name}」群組？",
+    "confirm.deleteSetTitle": "刪除集合",
+    "confirm.deleteSetDesc": "刪除集合「{name}」？此操作無法復原。已開啟的分頁保持不變。",
     "confirm.delete": "刪除",
     "confirm.cancel": "取消",
     "command.saveSet": "將目前的群組儲存為群組組合",

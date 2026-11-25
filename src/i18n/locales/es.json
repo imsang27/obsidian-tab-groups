@@ -70,6 +70,8 @@
     "notice.noFolderGroups": "En este panel ninguna carpeta tiene dos o más pestañas sin grupo.",
     "confirm.deleteTitle": "Eliminar grupo",
     "confirm.deleteDesc": "¿Cerrar {count} pestañas abiertas y eliminar el grupo \"{name}\"?",
+    "confirm.deleteSetTitle": "Eliminar conjunto",
+    "confirm.deleteSetDesc": "¿Eliminar el conjunto \"{name}\"? No se puede deshacer. Las pestañas abiertas se quedan como están.",
     "confirm.delete": "Eliminar",
     "confirm.cancel": "Cancelar",
     "command.saveSet": "Guardar los grupos actuales como conjunto",
