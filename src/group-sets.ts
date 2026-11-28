@@ -54,7 +54,7 @@ export async function deleteGroupSet(plugin: TabGroupsPlugin, name: string) {
 }
 
 // ✨ 세트를 엽니다. 세트의 그룹과 이름이 같은 그룹이 이미 있으면(열렸거나 숨김) 먼저 물어봅니다.
-// 합치기: 그 그룹에 아직 없는 탭만 더함 / 다시 열기: 지금처럼 새 그룹으로 엶 / 취소
+// 합치기: 그 그룹에 아직 없는 탭만 더함 / 바꾸기: 그 그룹을 세트와 똑같이 맞춤(#114) / 다시 열기: 지금처럼 새 그룹으로 엶 / 취소
 export function openGroupSetWithPrompt(plugin: TabGroupsPlugin, set: GroupSet) {
     const existing = matchingGroups(plugin, set);
     if (existing.size === 0) {
@@ -64,6 +64,7 @@ export function openGroupSetWithPrompt(plugin: TabGroupsPlugin, set: GroupSet) {
     const names = [...existing.keys()].map(i => `"${set.groups[i]!.name}"`).join(', ');
     new ChoiceModal(plugin.app, t('setOpen.title'), t('setOpen.desc', { name: set.name, groups: names }), [
         { text: t('setOpen.merge'), cta: true, onClick: () => openGroupSet(plugin, set, existing) },
+        { text: t('setOpen.replace'), onClick: () => openGroupSet(plugin, set, existing, true) },
         { text: t('setOpen.openAgain'), onClick: () => openGroupSet(plugin, set) },
     ]).open();
 }
@@ -86,19 +87,28 @@ function matchingGroups(plugin: TabGroupsPlugin, set: GroupSet): Map<number, str
 const tabKey = (tab: SavedTab) => `${tab.type}:${savedTabFile(tab) ?? ''}`;
 
 // 💡 세트의 탭 중 그 그룹에 아직 없는 탭만 그룹 끝에 더함. 숨은 그룹은 기억한 탭에 더한 뒤 다시 엶
-async function mergeIntoGroup(plugin: TabGroupsPlugin, groupId: string, saved: GroupSetGroup): Promise<{ missing: number; first: WorkspaceLeaf | null }> {
+// replace면 그룹을 세트와 똑같이 맞춤: 색도 세트대로, 세트에 없는 탭(나중에 더한 탭)은 그룹에서 뺌 (닫지 않고 일반 탭으로 남김)
+async function mergeIntoGroup(plugin: TabGroupsPlugin, groupId: string, saved: GroupSetGroup, replace: boolean): Promise<{ missing: number; first: WorkspaceLeaf | null }> {
     const group = plugin.groups.get(groupId)!;
+    const copy = (tab: SavedTab) => ({ ...tab, state: tab.state && { ...tab.state } });
+    if (replace) group.color = saved.color;
     if (plugin.isGroupHidden(groupId)) {
         const have = new Set(group.tabs.map(tabKey));
-        group.tabs.push(...saved.tabs.filter(tab => !have.has(tabKey(tab))).map(tab => ({ ...tab, state: tab.state && { ...tab.state } })));
+        if (replace) group.tabs = saved.tabs.map(copy);
+        else group.tabs.push(...saved.tabs.filter(tab => !have.has(tabKey(tab))).map(copy));
         await reopenGroup(plugin, groupId);
         return { missing: 0, first: plugin.groupLeaves(groupId)[0] ?? null };
     }
 
     const workspace = plugin.app.workspace;
     const leaves = plugin.groupLeaves(groupId);
-    const have = new Set(leaves.map(leaf => tabKey(snapshotLeaf(leaf))));
-    let last: WorkspaceLeaf | null = leaves[leaves.length - 1] ?? null;
+    if (replace) {
+        const wanted = new Set(saved.tabs.map(tabKey));
+        leaves.filter(leaf => !wanted.has(tabKey(snapshotLeaf(leaf)))).forEach(leaf => plugin.leafGroupMap.delete(leaf));
+    }
+    const have = new Set(plugin.groupLeaves(groupId).map(leaf => tabKey(snapshotLeaf(leaf))));
+    const kept = plugin.groupLeaves(groupId);
+    let last: WorkspaceLeaf | null = kept[kept.length - 1] ?? null;
     // 💡 탭이 하나도 없는 그룹이면 지금 탭 묶음 끝에
     const anchor = last ?? workspace.getMostRecentLeaf();
     const parent = anchor ? internal(anchor).parent : null;
@@ -125,9 +135,9 @@ async function mergeIntoGroup(plugin: TabGroupsPlugin, groupId: string, saved: G
 }
 
 // ✨ 세트의 그룹들을 지금 탭 묶음 끝에 새로 엽니다. (지금 있는 그룹은 그대로 둠)
-// merge에 든 그룹(세트 안의 순번 → 지금 그룹)은 새로 만들지 않고 그 그룹에 합칩니다.
+// merge에 든 그룹(세트 안의 순번 → 지금 그룹)은 새로 만들지 않고 그 그룹에 합칩니다. (replace면 세트와 똑같이 맞춤)
 // 지워진 노트는 건너뛰고 알려 주며, 저장할 때 접혀 있던 그룹은 연 뒤 다시 접습니다.
-export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet, merge = new Map<number, string>()) {
+export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet, merge = new Map<number, string>(), replace = false) {
     const workspace = plugin.app.workspace;
     const anchor = workspace.getMostRecentLeaf();
     const parent = anchor ? internal(anchor).parent : null;
@@ -138,7 +148,7 @@ export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet, merge
     for (const [i, saved] of set.groups.entries()) {
         const target = merge.get(i);
         if (target) {
-            const merged = await mergeIntoGroup(plugin, target, saved);
+            const merged = await mergeIntoGroup(plugin, target, saved, replace);
             missing += merged.missing;
             first ??= merged.first;
             continue;

@@ -150,4 +150,35 @@ describe('group sets', function () {
         expect(await members('Play')).toEqual(['Gamma']);
         expect(await groupCount()).toBe(2);
     });
+
+    // 💡 바꾸기 (#114): 그룹을 세트와 똑같이 맞춤. 없는 탭은 열고, 나중에 더한 탭은 그룹에서 뺌 (닫지 않음)
+    it('replaces an open group with the set: missing tabs come back and tabs added later leave the group', async function () {
+        await saveSet('Morning');
+        await selectTab('Beta');
+        await runCommand('Close current tab');
+        await addToGroup('Delta', 'Work');
+        await waitForMembers('Work', ['Alpha', 'Delta']);
+
+        await openSet('Morning');
+        await clickButton('Replace');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect((await tab('Delta')).group).toBeNull();
+        expect(await members('Play')).toEqual(['Gamma']);
+        expect(await groupCount()).toBe(2);
+    });
+
+    it('replaces the remembered tabs of a hidden group and reopens it', async function () {
+        await saveSet('Morning');
+        await addToGroup('Delta', 'Work');
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Delta']);
+        await label('Work').click({ button: 'right' });
+        await clickButton('Hide group');
+        await browser.waitUntil(async () => !(await titles()).includes('Alpha'), { timeoutMsg: 'the group tabs stayed open' });
+
+        await openSet('Morning');
+        await clickButton('Replace');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect(await titles()).not.toContain('Delta');
+        expect(await groupCount()).toBe(2);
+    });
 });
