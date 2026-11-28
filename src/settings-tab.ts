@@ -4,7 +4,7 @@ import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t } from './i18
 import { GroupStyle } from './group-style';
 import type { LabelTabCount } from './settings';
 import { confirmDeleteGroup, reopenGroup } from './group-actions';
-import { GroupSet, deleteGroupSet, openGroupSet, saveGroupSet } from './group-sets';
+import { GroupSet, deleteGroupSet, openGroupSetWithPrompt, saveGroupSet } from './group-sets';
 import { onEnter } from './ui/group-modals';
 
 // ✨ 설정 → 커뮤니티 플러그인 → Tab Groups 화면
@@ -233,7 +233,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         setting.addButton(btn => btn
             .setButtonText(t('settings.openSet'))
             .setTooltip(t('settings.openSetTip'))
-            .onClick(() => { void openGroupSet(this.plugin, set); }));
+            .onClick(() => { openGroupSetWithPrompt(this.plugin, set); }));
         setting.addButton(btn => btn
             .setButtonText(t('settings.deleteSet'))
             .setTooltip(t('settings.deleteSetTip'))
