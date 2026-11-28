@@ -34,6 +34,8 @@ export interface TabGroupsSettings {
 	openInGroup: boolean;
 	// 💡 새 그룹 창에 탭 노트의 폴더 이름과 그 이름에서 정한 색을 미리 채울지
 	suggestGroupName: boolean;
+	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
+	tabMenuSubmenu: boolean;
 	// 💡 이름 붙여 저장해 둔 그룹 구성 (명령으로 저장·열기·삭제)
 	groupSets: GroupSet[];
 }
@@ -47,5 +49,6 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	lockGroupedTabs: false,
 	openInGroup: false,
 	suggestGroupName: false,
+	tabMenuSubmenu: false,
 	groupSets: [],
 };

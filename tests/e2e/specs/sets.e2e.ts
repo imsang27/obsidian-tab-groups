@@ -1,6 +1,6 @@
 import { $, $$, browser, expect } from '@wdio/globals';
 import { Key } from 'webdriverio';
-import { addToGroup, choose, createGroup, groupCount, label, resetWorkspace, runCommand, tab, tabs, waitForMembers, selectTab } from '../helpers';
+import { addToGroup, choose, clickButton, createGroup, groupCount, label, members, resetWorkspace, runCommand, tab, tabs, titles, waitForMembers, selectTab } from '../helpers';
 
 // 💡 그룹 세트: 그룹 구성을 이름 붙여 저장했다가 다시 엽니다.
 // 시작: [Work] Alpha Beta | [Play] Gamma | Delta
@@ -99,5 +99,86 @@ describe('group sets', function () {
                 if (file) await app.fileManager.renameFile(file, 'Alpha.md');
             });
         }
+    });
+
+    // 💡 이미 있는 그룹과 이름이 같은 세트를 열면 합칠지 다시 열지 물어봄 (#112)
+    async function openSet(name: string) {
+        await runCommand('Tab Groups: Open a saved group set');
+        await choose(name);
+        await $('.modal').$('button=Merge').waitForDisplayed({ timeoutMsg: 'no question about the open groups' });
+    }
+
+    it('merges a set into the groups that are already open, adding only the missing tabs', async function () {
+        await saveSet('Morning');
+        await selectTab('Beta');
+        await runCommand('Close current tab');
+        await waitForMembers('Work', ['Alpha']);
+
+        await openSet('Morning');
+        await clickButton('Merge');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect(await members('Play')).toEqual(['Gamma']);
+        expect(await groupCount()).toBe(2);
+        expect(await titles()).toEqual(['Alpha', 'Beta', 'Gamma', 'Delta']);
+    });
+
+    it('opens the set again as new groups when asked to', async function () {
+        await saveSet('Morning');
+        await openSet('Morning');
+        await clickButton('Open again');
+        await browser.waitUntil(async () => (await groupCount()) === 4, { timeoutMsg: `groups: ${await groupCount()}` });
+    });
+
+    it('leaves everything as it is when the question is cancelled', async function () {
+        await saveSet('Morning');
+        await openSet('Morning');
+        await clickButton('Cancel');
+        await browser.pause(500);
+        expect(await groupCount()).toBe(2);
+        expect(await titles()).toEqual(['Alpha', 'Beta', 'Gamma', 'Delta']);
+    });
+
+    it('reopens a hidden group with the same name when merging', async function () {
+        await saveSet('Morning');
+        await label('Work').click({ button: 'right' });
+        await clickButton('Hide group');
+        await browser.waitUntil(async () => !(await titles()).includes('Alpha'), { timeoutMsg: 'the group tabs stayed open' });
+
+        await openSet('Morning');
+        await clickButton('Merge');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect(await members('Play')).toEqual(['Gamma']);
+        expect(await groupCount()).toBe(2);
+    });
+
+    // 💡 바꾸기 (#114): 그룹을 세트와 똑같이 맞춤. 없는 탭은 열고, 나중에 더한 탭은 그룹에서 뺌 (닫지 않음)
+    it('replaces an open group with the set: missing tabs come back and tabs added later leave the group', async function () {
+        await saveSet('Morning');
+        await selectTab('Beta');
+        await runCommand('Close current tab');
+        await addToGroup('Delta', 'Work');
+        await waitForMembers('Work', ['Alpha', 'Delta']);
+
+        await openSet('Morning');
+        await clickButton('Replace');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect((await tab('Delta')).group).toBeNull();
+        expect(await members('Play')).toEqual(['Gamma']);
+        expect(await groupCount()).toBe(2);
+    });
+
+    it('replaces the remembered tabs of a hidden group and reopens it', async function () {
+        await saveSet('Morning');
+        await addToGroup('Delta', 'Work');
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Delta']);
+        await label('Work').click({ button: 'right' });
+        await clickButton('Hide group');
+        await browser.waitUntil(async () => !(await titles()).includes('Alpha'), { timeoutMsg: 'the group tabs stayed open' });
+
+        await openSet('Morning');
+        await clickButton('Replace');
+        await waitForMembers('Work', ['Alpha', 'Beta']);
+        expect(await titles()).not.toContain('Delta');
+        expect(await groupCount()).toBe(2);
     });
 });
