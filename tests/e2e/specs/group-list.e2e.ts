@@ -52,6 +52,6 @@ describe('group list', function () {
         await panelRow('Old').click();
         await waitForMembers('Old', ['Gamma']);
         // 💡 목록도 따라 바뀜
-        await browser.waitUntil(async () => !(await panelRow('Old').getAttribute('class')).includes('is-hidden-group'), { timeoutMsg: 'the row still shows the group as hidden' });
+        await browser.waitUntil(async () => !((await panelRow('Old').getAttribute('class')) ?? '').includes('is-hidden-group'), { timeoutMsg: 'the row still shows the group as hidden' });
     });
 });
