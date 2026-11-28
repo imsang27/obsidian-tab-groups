@@ -49,6 +49,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 control: { type: 'toggle', key: 'lockGroupedTabs' },
             },
             {
+                name: t('settings.openInGroup'),
+                desc: t('settings.openInGroupDesc'),
+                control: { type: 'toggle', key: 'openInGroup' },
+            },
+            {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
@@ -101,6 +106,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         if (key === 'labelTabCount') await this.changeLabelTabCount(value as LabelTabCount);
         if (key === 'removeEmptyGroups') await this.changeRemoveEmptyGroups(value === true);
         if (key === 'lockGroupedTabs') await this.changeLockGroupedTabs(value === true);
+        if (key === 'openInGroup') await this.changeOpenInGroup(value === true);
         if (key === 'suggestGroupName') await this.changeSuggestGroupName(value === true);
         if (key === 'tabMenuSubmenu') await this.changeTabMenuSubmenu(value === true);
     }
@@ -147,6 +153,13 @@ export class TabGroupsSettingTab extends PluginSettingTab {
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.lockGroupedTabs)
                 .onChange(value => { void this.changeLockGroupedTabs(value); }));
+
+        new Setting(containerEl)
+            .setName(t('settings.openInGroup'))
+            .setDesc(t('settings.openInGroupDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.openInGroup)
+                .onChange(value => { void this.changeOpenInGroup(value); }));
 
         new Setting(containerEl)
             .setName(t('settings.suggestGroupName'))
@@ -337,6 +350,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
 
     async changeLockGroupedTabs(enabled: boolean) {
         this.plugin.settings.lockGroupedTabs = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeOpenInGroup(enabled: boolean) {
+        this.plugin.settings.openInGroup = enabled;
         await this.plugin.saveSettings();
     }
 

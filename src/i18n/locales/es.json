@@ -39,6 +39,8 @@
     "settings.removeEmptyGroupsDesc": "Al cerrar la última pestaña de un grupo, también se elimina el grupo, como en Chrome. Si está desactivado, el grupo se conserva para volver a usarlo.",
     "settings.lockGroupedTabs": "Bloquear pestañas agrupadas",
     "settings.lockGroupedTabsDesc": "Evita que se reemplace la nota de una pestaña agrupada. Una nota abierta desde ella (enlace, explorador de archivos, selector rápido) se abre en una pestaña nueva fuera del grupo; añade esa pestaña al grupo desde el menú de la pestaña para conservarla. Las pestañas no se fijan, así que se quedan donde están.",
+    "settings.openInGroup": "Abrir pestañas nuevas en el grupo actual",
+    "settings.openInGroupDesc": "Si la pestaña en la que estás pertenece a un grupo, una nota abierta desde ella en una pestaña nueva (un enlace abierto en una pestaña nueva, o cualquier nota con las pestañas de grupo bloqueadas) se une a ese grupo. El comando Nueva pestaña sigue abriendo al final, fuera de los grupos.",
     "settings.suggestGroupName": "Sugerir nombre y color para grupos nuevos",
     "settings.suggestGroupNameDesc": "Rellena el nombre con la carpeta de la nota de la pestaña y elige un color según ese nombre, para que la misma carpeta tenga el mismo color. Puedes cambiar ambos.",
     "settings.tabMenuSubmenu": "Agrupar en un submenú",

@@ -39,6 +39,8 @@
     "settings.removeEmptyGroupsDesc": "When the last tab of a group is closed, delete the group too, like Chrome. When off, the group stays so you can add tabs to it again.",
     "settings.lockGroupedTabs": "Lock grouped tabs",
     "settings.lockGroupedTabsDesc": "Keep the note in a grouped tab from being replaced. A note opened from it (link, file explorer, quick switcher) opens in a new tab outside the group; add that tab to the group from the tab menu to keep it. Tabs are not pinned, so they stay where they are.",
+    "settings.openInGroup": "Open new tabs in the current group",
+    "settings.openInGroupDesc": "When the tab you're on is in a group, a note opened from it in a new tab (a link opened in a new tab, or any note while grouped tabs are locked) joins that group. The New tab command still opens at the end, outside groups.",
     "settings.suggestGroupName": "Suggest a name and color for new groups",
     "settings.suggestGroupNameDesc": "Fill in the folder of the tab's note as the name, with a color picked from that name, so the same folder gets the same color. You can still change both.",
     "settings.tabMenuSubmenu": "Group items in a submenu",

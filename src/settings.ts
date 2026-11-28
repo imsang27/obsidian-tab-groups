@@ -30,6 +30,8 @@ export interface TabGroupsSettings {
 	removeEmptyGroups: boolean;
 	// 💡 그룹 탭에서 연 노트가 그 탭을 바꾸지 않고 새 탭에 열리게 할지 (탭을 고정하지는 않음)
 	lockGroupedTabs: boolean;
+	// 💡 그룹 탭을 보고 있을 때 연 새 탭을 그 그룹에 넣을지 (#111)
+	openInGroup: boolean;
 	// 💡 새 그룹 창에 탭 노트의 폴더 이름과 그 이름에서 정한 색을 미리 채울지
 	suggestGroupName: boolean;
 	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
@@ -45,6 +47,7 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	labelTabCount: 'off',
 	removeEmptyGroups: false,
 	lockGroupedTabs: false,
+	openInGroup: false,
 	suggestGroupName: false,
 	tabMenuSubmenu: false,
 	groupSets: [],

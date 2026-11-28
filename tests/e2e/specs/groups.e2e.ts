@@ -249,6 +249,45 @@ describe('groups', function () {
         }
     });
 
+    // 💡 "새 탭을 지금 그룹에 열기" (#111): 그룹 탭을 보고 있을 때 연 새 탭이 그 그룹에 들어감
+    // 💡 링크를 새 탭으로 열기 (Ctrl+클릭과 같음)
+    const openInNewTab = (note: string) => browser.executeObsidian(async ({ app }, note) => { await app.workspace.openLinkText(note, '', true); }, note);
+
+    it('keeps a note opened in a new tab out of the group by default', async function () {
+        await createGroup('Alpha', 'Work');
+        await selectTab('Alpha');
+        await openInNewTab('Epsilon');
+        await browser.waitUntil(async () => (await tabs()).some(info => info.title === 'Epsilon'), { timeoutMsg: 'Epsilon did not open' });
+        await browser.pause(300);
+        expect((await tab('Epsilon')).group).toBeNull();
+        await waitForMembers('Work', ['Alpha']);
+    });
+
+    it('opens a note opened in a new tab in the current group when that setting is on', async function () {
+        await resetWorkspace(undefined, { openInGroup: true });
+        await createGroup('Alpha', 'Work');
+        await addToGroup('Beta', 'Work');
+        await selectTab('Alpha');
+        await openInNewTab('Epsilon');
+        await waitForMembers('Work', ['Alpha', 'Epsilon', 'Beta']);
+
+        // 💡 새 탭 명령은 탭 바 맨 끝에 열려서 그룹 밖
+        await runCommand('New tab');
+        await browser.waitUntil(async () => (await tabs()).some(info => info.title === 'New tab'), { timeoutMsg: 'no new tab' });
+        await browser.pause(300);
+        expect((await tab('New tab')).group).toBeNull();
+    });
+
+    it('opens a note from a locked grouped tab in a new tab inside the group when both settings are on', async function () {
+        await resetWorkspace(undefined, { openInGroup: true, lockGroupedTabs: true });
+        await createGroup('Alpha', 'Work');
+        await selectTab('Alpha');
+        await browser.executeObsidian(async ({ app }) => { await app.workspace.openLinkText('Epsilon', '', false); });
+        await browser.waitUntil(async () => (await tabs()).some(info => info.title === 'Epsilon'), { timeoutMsg: 'Epsilon did not open' });
+        await waitForMembers('Work', ['Alpha', 'Epsilon']);
+        expect((await tabs()).map(info => info.title)).toEqual(['Alpha', 'Epsilon', 'Beta', 'Gamma', 'Delta']);
+    });
+
     // 💡 탭 우클릭 메뉴의 그룹 항목: 기본은 메뉴에 바로, 설정을 켜면 "Tab group" 하위 메뉴 하나에 (#115)
     const menuItem = (title: string) => $(`.//div[contains(@class, "menu-item-title") and normalize-space()='${title}']`);
     const setSubmenu = (on: boolean) => browser.executeObsidian(async ({ plugins }, on) => {

@@ -39,6 +39,8 @@
 	"settings.removeEmptyGroupsDesc": "Quando si chiude l'ultima scheda di un gruppo, elimina anche il gruppo, come in Chrome. Se disattivato, il gruppo resta e potrai aggiungervi di nuovo delle schede.",
 	"settings.lockGroupedTabs": "Blocca le schede raggruppate",
 	"settings.lockGroupedTabsDesc": "Impedisce che la nota di una scheda raggruppata venga sostituita. Una nota aperta da essa (collegamento, Esplora file, Selettore rapido) si apre in una nuova scheda fuori dal gruppo: per mantenerla nel gruppo, aggiungi quella scheda dal menu della scheda. Le schede non vengono fissate (appuntate, secondo la terminologia di Obsidian), quindi restano dove sono.",
+	"settings.openInGroup": "Apri le nuove schede nel gruppo attuale",
+	"settings.openInGroupDesc": "Se la scheda in cui ti trovi è in un gruppo, una nota aperta da lì in una nuova scheda (un link aperto in una nuova scheda, o qualsiasi nota con le schede di gruppo bloccate) entra in quel gruppo. Il comando Nuova scheda apre sempre in fondo, fuori dai gruppi.",
 	"settings.suggestGroupName": "Suggerisci nome e colore per i nuovi gruppi",
 	"settings.suggestGroupNameDesc": "Compila il nome con la cartella della nota della scheda e sceglie un colore in base a quel nome, così la stessa cartella ha assegnato lo stesso colore. Puoi comunque modificare entrambi.",
 	"settings.tabMenuSubmenu": "Raggruppa in un sottomenu",
