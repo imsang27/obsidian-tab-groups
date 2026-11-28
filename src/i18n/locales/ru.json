@@ -70,6 +70,7 @@
     "notice.noFolderGroups": "В этой панели нет папки с двумя или более вкладками без группы.",
     "confirm.deleteTitle": "Удалить группу",
     "confirm.deleteDesc": "Закрыть открытые вкладки ({count}) и удалить группу «{name}»?",
+    "confirm.deleteHiddenDesc": "Удалить скрытую группу «{name}» и {count} сохранённых в ней вкладок? Это нельзя отменить.",
     "confirm.deleteSetTitle": "Удалить набор",
     "confirm.deleteSetDesc": "Удалить набор «{name}»? Это нельзя отменить. Открытые вкладки останутся как есть.",
     "confirm.delete": "Удалить",

@@ -70,6 +70,7 @@
     "notice.noFolderGroups": "이 창에는 그룹 없는 탭이 2개 이상인 폴더가 없습니다.",
     "confirm.deleteTitle": "그룹 삭제",
     "confirm.deleteDesc": "열린 탭 {count}개를 닫고 \"{name}\" 그룹을 삭제할까요?",
+    "confirm.deleteHiddenDesc": "숨긴 그룹 \"{name}\"와 기억한 탭 {count}개를 삭제할까요? 되돌릴 수 없습니다.",
     "confirm.deleteSetTitle": "세트 삭제",
     "confirm.deleteSetDesc": "세트 \"{name}\"를 삭제할까요? 되돌릴 수 없습니다. 열린 탭은 그대로 둡니다.",
     "confirm.delete": "삭제",

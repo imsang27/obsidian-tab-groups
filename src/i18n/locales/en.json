@@ -70,6 +70,7 @@
     "notice.noFolderGroups": "No folder has two or more ungrouped tabs in this pane.",
     "confirm.deleteTitle": "Delete group",
     "confirm.deleteDesc": "Close {count} open tabs and delete the group \"{name}\"?",
+    "confirm.deleteHiddenDesc": "Delete the hidden group \"{name}\" and the {count} tabs it remembers? This can't be undone.",
     "confirm.deleteSetTitle": "Delete set",
     "confirm.deleteSetDesc": "Delete the set \"{name}\"? This can't be undone. Open tabs stay as they are.",
     "confirm.delete": "Delete",

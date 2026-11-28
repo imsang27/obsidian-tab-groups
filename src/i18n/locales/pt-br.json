@@ -70,6 +70,7 @@
     "notice.noFolderGroups": "Neste painel nenhuma pasta tem duas ou mais abas sem grupo.",
     "confirm.deleteTitle": "Excluir grupo",
     "confirm.deleteDesc": "Fechar {count} abas abertas e excluir o grupo \"{name}\"?",
+    "confirm.deleteHiddenDesc": "Excluir o grupo oculto \"{name}\" e as {count} abas que ele guarda? Não é possível desfazer.",
     "confirm.deleteSetTitle": "Excluir conjunto",
     "confirm.deleteSetDesc": "Excluir o conjunto \"{name}\"? Não é possível desfazer. As abas abertas continuam como estão.",
     "confirm.delete": "Excluir",

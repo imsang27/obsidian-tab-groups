@@ -70,6 +70,7 @@
     "notice.noFolderGroups": "In diesem Bereich hat kein Ordner zwei oder mehr Tabs ohne Gruppe.",
     "confirm.deleteTitle": "Gruppe löschen",
     "confirm.deleteDesc": "{count} geöffnete Tabs schließen und die Gruppe \"{name}\" löschen?",
+    "confirm.deleteHiddenDesc": "Die ausgeblendete Gruppe \"{name}\" und die {count} gemerkten Tabs löschen? Das kann nicht rückgängig gemacht werden.",
     "confirm.deleteSetTitle": "Set löschen",
     "confirm.deleteSetDesc": "Das Set \"{name}\" löschen? Das kann nicht rückgängig gemacht werden. Offene Tabs bleiben unverändert.",
     "confirm.delete": "Löschen",

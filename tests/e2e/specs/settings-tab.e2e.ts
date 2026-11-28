@@ -197,6 +197,38 @@ describe('settings tab', function () {
         }));
     });
 
+    // 💡 숨긴 그룹은 열린 탭이 없어도 기억한 탭을 잃으므로 확인 뒤 지움, 아무것도 없는 그룹은 바로 지움 (#113)
+    it('asks before deleting a hidden group, and deletes an empty group right away', async function () {
+        await resetWorkspace(['Alpha', 'Beta']);
+        await createGroup('Alpha', 'Work');
+        await label('Work').click({ button: 'right' });
+        await $('.modal').$('button=Hide group').click();
+        await browser.waitUntil(async () => (await tabs()).map(info => info.title).join() === 'Beta', { timeoutMsg: 'the group tabs stayed open' });
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { groups: Map<string, unknown>; saveSettings(): Promise<void> };
+            plugin.groups.set('group-empty', { name: 'Empty', color: '#e03131', leafIds: new Set(), isCollapsed: false, tabs: [] });
+            await plugin.saveSettings();
+        });
+        await openSettings();
+        // 💡 확인 창은 설정 위에 뜨는 마지막 모달 (누를 때마다 다시 찾음)
+        const confirm = () => $('(//div[contains(@class, "modal-container")])[last()]');
+
+        await settingItem('Work').$('button=Delete group').click();
+        await confirm().$('button=Cancel').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting the hidden group' });
+        await expect(confirm().$('p')).toHaveText(expect.stringContaining('remembers'));
+        await confirm().$('button=Cancel').click();
+        await browser.pause(300);
+        expect(await groupCount()).toBe(2);
+
+        await settingItem('Work').$('button=Delete group').click();
+        await confirm().$('button=Delete').waitForDisplayed();
+        await confirm().$('button=Delete').click();
+        await browser.waitUntil(async () => (await groupCount()) === 1, { timeoutMsg: 'the hidden group was not deleted' });
+
+        await settingItem('Empty').$('button=Delete group').click();
+        await browser.waitUntil(async () => (await groupCount()) === 0, { timeoutMsg: 'the empty group was not deleted right away' });
+    });
+
     // 💡 그룹 세트: 맨 위 "새 세트" 줄에서 창 없이 바로 저장하고, 세트마다 열거나 지움
     const setNames = async () => (await savedSetting('groupSets') as { name: string }[]).map(set => set.name);
 
