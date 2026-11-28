@@ -86,6 +86,23 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                     render: (setting: Setting) => this.addSetButtons(setting, set),
                 })),
             },
+            {
+                type: 'list',
+                heading: t('settings.trash'),
+                emptyState: t('settings.trashEmpty'),
+                items: [
+                    ...this.plugin.trash.entries.map(entry => ({
+                        name: entry.name || t('group.unnamed'),
+                        desc: this.plugin.trash.summary(entry),
+                        render: (setting: Setting) => this.addTrashButtons(setting, entry.id, entry.color),
+                    })),
+                    ...this.plugin.trash.entries.length > 0 ? [{
+                        name: t('settings.emptyTrash'),
+                        desc: t('settings.trashDesc'),
+                        render: (setting: Setting) => this.addEmptyTrashButton(setting),
+                    }] : [],
+                ],
+            },
         ];
     }
 
@@ -151,6 +168,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
 
         this.displayGroups(containerEl);
         this.displayGroupSets(containerEl);
+        this.displayTrash(containerEl);
     }
 
     // 💡 그룹 목록: 열린 탭이 없는 그룹도 여기서 확인하고 지울 수 있습니다.
@@ -227,6 +245,44 @@ export class TabGroupsSettingTab extends PluginSettingTab {
     setDesc(set: GroupSet): string {
         const tabs = set.groups.reduce((sum, group) => sum + group.tabs.length, 0);
         return t('settings.setSummary', { groups: String(set.groups.length), tabs: String(tabs) });
+    }
+
+    // 💡 휴지통: 지운 그룹마다 되살리기·완전히 삭제, 맨 아래에 휴지통 비우기
+    displayTrash(containerEl: HTMLElement) {
+        new Setting(containerEl)
+            .setName(t('settings.trash'))
+            .setDesc(t('settings.trashDesc'))
+            .setHeading();
+        const entries = this.plugin.trash.entries;
+        if (entries.length === 0) {
+            containerEl.createEl('p', { text: t('settings.trashEmpty'), cls: 'setting-item-description' });
+            return;
+        }
+        entries.forEach(entry => this.addTrashButtons(new Setting(containerEl).setName(entry.name || t('group.unnamed')).setDesc(this.plugin.trash.summary(entry)), entry.id, entry.color));
+        this.addEmptyTrashButton(new Setting(containerEl).setName(t('settings.emptyTrash')));
+    }
+
+    addTrashButtons(setting: Setting, id: string, color: string) {
+        this.addSwatch(setting, color);
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.restore'))
+            .setTooltip(t('settings.restoreTip'))
+            .onClick(async () => {
+                await this.plugin.trash.restore(id);
+                this.refresh();
+            }));
+        // 💡 빨간 버튼은 setWarning 대신 클래스로 (setWarning은 지원 중단, setDestructive는 1.13부터라 옛 버전에 없음)
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.deleteForever'))
+            .setClass('mod-warning')
+            .onClick(() => this.plugin.trash.confirmDeleteForever(id, () => this.refresh())));
+    }
+
+    addEmptyTrashButton(setting: Setting) {
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.emptyTrash'))
+            .setClass('mod-warning')
+            .onClick(() => this.plugin.trash.confirmEmpty(() => this.refresh())));
     }
 
     addSetButtons(setting: Setting, set: GroupSet) {
@@ -339,6 +395,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         const shown = JSON.stringify([
             [...this.plugin.groups.entries()].map(([groupId, group]) => [group.name, group.color, this.groupDesc(groupId)]),
             this.plugin.settings.groupSets.map(set => [set.name, this.setDesc(set)]),
+            this.plugin.trash.entries.map(entry => [entry.id, entry.name]),
         ]);
         if (shown === this.shownGroups) return;
         this.shownGroups = shown;

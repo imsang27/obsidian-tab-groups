@@ -2,6 +2,7 @@ import type { LanguageSetting } from './i18n';
 import type { GroupStyle } from './group-style';
 import type { SavedTab } from './saved-tabs';
 import type { GroupSet } from './group-sets';
+import type { TrashedGroup } from './group-trash-rules';
 
 // ✨ 플러그인이 data.json에 저장할 데이터의 형태를 정의
 export interface SavedGroupData {
@@ -34,6 +35,8 @@ export interface TabGroupsSettings {
 	suggestGroupName: boolean;
 	// 💡 이름 붙여 저장해 둔 그룹 구성 (명령으로 저장·열기·삭제)
 	groupSets: GroupSet[];
+	// 💡 휴지통: 지운 그룹 (새것이 앞, 최근 15개·7일까지)
+	trash: TrashedGroup[];
 }
 
 export const DEFAULT_SETTINGS: TabGroupsSettings = {
@@ -45,4 +48,5 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	lockGroupedTabs: false,
 	suggestGroupName: false,
 	groupSets: [],
+	trash: [],
 };

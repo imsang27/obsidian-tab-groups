@@ -289,4 +289,36 @@ describe('settings tab', function () {
         // 열린 탭은 그대로
         expect(await groupCount()).toBe(1);
     });
+
+    // 💡 휴지통 (#113): 지운 그룹을 되살리거나 완전히 지움
+    it('restores a deleted group from the trash, and deletes the rest permanently', async function () {
+        await resetWorkspace(['Alpha', 'Beta', 'Gamma']);
+        await createGroup('Alpha', 'Work');
+        await createGroup('Beta', 'Play');
+        await createGroup('Gamma', 'Old');
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { groups: Map<string, unknown>; deleteGroup(id: string): Promise<void> };
+            for (const id of [...plugin.groups.keys()]) await plugin.deleteGroup(id);
+        });
+        await openSettings();
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText(expect.stringContaining('1 tabs'));
+
+        await settingItem('Work').$('button=Restore').click();
+        await inMainWindow(() => waitForMembers('Work', ['Alpha']));
+        // 💡 되살린 Work는 이제 그룹 목록에 있으니, 휴지통에 남았는지는 저장된 값으로 봄
+        await browser.waitUntil(async () => !((await savedSetting('trash')) as { name: string }[]).some(entry => entry.name === 'Work'), { timeoutMsg: 'Work stayed in the trash' });
+
+        // 💡 완전히 삭제와 휴지통 비우기는 되돌릴 수 없어서 확인
+        const confirm = () => $('(//div[contains(@class, "modal-container")])[last()]');
+        await settingItem('Play').$('button=Delete permanently').click();
+        await confirm().$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting permanently' });
+        await confirm().$('button=Delete').click();
+        await browser.waitUntil(async () => !((await savedSetting('trash')) as { name: string }[]).some(entry => entry.name === 'Play'), { timeoutMsg: 'Play stayed in the trash' });
+
+        await settingItem('Empty trash').$('button=Empty trash').click();
+        await confirm().$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before emptying the trash' });
+        await confirm().$('button=Delete').click();
+        await $('//div[contains(@class, "mod-settings")]//*[contains(text(), "The trash is empty.")]').waitForDisplayed({ timeoutMsg: 'the trash was not emptied' });
+        expect(await savedSetting('trash')).toEqual([]);
+    });
 });

@@ -165,6 +165,8 @@ export class ReopenClosedTabs {
         if (!group) {
             group = { name: info.name, color: info.color, leafIds: new Set(), isCollapsed: false, tabs: [] };
             plugin.groups.set(groupId, group);
+            // 💡 지운 그룹이 돌아왔으니 휴지통에서는 뺌 (두 번 되살리지 않게)
+            plugin.trash.remove(groupId);
         }
         group.isCollapsed = false;
         plugin.leafGroupMap.set(leaf, groupId);
