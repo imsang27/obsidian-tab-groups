@@ -1,5 +1,5 @@
 import { FileView, Notice, WorkspaceLeaf, WorkspaceSplit } from 'obsidian';
-import { t } from './i18n';
+import { t, tCount } from './i18n';
 import { internal } from './internal';
 import { savedTabFile } from './saved-tabs';
 import type TabGroupsPlugin from './main';
@@ -121,8 +121,8 @@ export function confirmDeleteGroup(plugin: TabGroupsPlugin, groupId: string, onD
         return;
     }
     const desc = count > 0
-        ? t('confirm.deleteDesc', { name, count: String(count) })
-        : t('confirm.deleteHiddenDesc', { name, count: String(remembered) });
+        ? tCount('confirm.deleteDesc', count, { name, count: String(count) })
+        : tCount('confirm.deleteHiddenDesc', remembered, { name, count: String(remembered) });
     new ConfirmModal(plugin.app, t('confirm.deleteTitle'), desc, t('confirm.delete'), remove).open();
 }
 

@@ -1,4 +1,4 @@
-import { browser, expect } from '@wdio/globals';
+import { $, browser, expect } from '@wdio/globals';
 import { Key } from 'webdriverio';
 import { addToGroup, choose, clickButton, createGroup, groupCount, label, resetWorkspace, runCommand, titles, waitForMembers } from '../helpers';
 
@@ -62,6 +62,20 @@ describe('trash', function () {
         await runCommand('Tab Groups: Restore a deleted group from the trash');
         await choose('Work');
         await waitForMembers('Work', ['Alpha', 'Beta']);
+    });
+
+    // 💡 탭이 하나면 "1 tabs"가 아니라 "1 tab"
+    it('says "1 tab" for a group with one tab', async function () {
+        await createGroup('Gamma', 'Solo');
+        await label('Solo').click({ button: 'right' });
+        await clickButton('Delete group');
+        await expect($('.modal')).toHaveText(expect.stringContaining('Close 1 open tab and move the group "Solo" to the trash?'));
+        await clickButton('Delete');
+        await browser.waitUntil(async () => (await groupCount()) === 1, { timeoutMsg: 'the group stayed' });
+
+        await runCommand('Tab Groups: Restore a deleted group from the trash');
+        await expect($('.prompt .suggestion-item')).toHaveText(expect.stringContaining('Solo (1 tab · deleted'));
+        await browser.keys('Escape');
     });
 
     it('doesn\'t keep a group with no tabs', async function () {

@@ -1,6 +1,6 @@
 import { App, FuzzySuggestModal, Notice } from 'obsidian';
 import type TabGroupsPlugin from './main';
-import { t } from './i18n';
+import { t, tCount } from './i18n';
 import { reopenGroup } from './group-actions';
 import { snapshotLeaf } from './saved-tabs';
 import { ConfirmModal } from './ui/group-modals';
@@ -74,7 +74,7 @@ export class GroupTrash {
     confirmEmpty(onDone?: () => void) {
         const count = this.entries.length;
         if (count === 0) return;
-        new ConfirmModal(this.plugin.app, t('settings.emptyTrash'), t('confirm.emptyTrashDesc', { count: String(count) }), t('confirm.delete'), async () => {
+        new ConfirmModal(this.plugin.app, t('settings.emptyTrash'), tCount('confirm.emptyTrashDesc', count, { count: String(count) }), t('confirm.delete'), async () => {
             this.plugin.settings.trash = [];
             await this.plugin.saveSettings();
             onDone?.();
@@ -85,7 +85,7 @@ export class GroupTrash {
     summary(entry: TrashedGroup): string {
         // 💡 옵시디언이 전역에 두는 moment (옵시디언 언어로 "2시간 전" 등)
         const moment = (window as unknown as { moment: (time: number) => { fromNow(): string } }).moment;
-        return t('settings.trashSummary', { tabs: String(entry.tabs.length), time: moment(entry.deletedAt).fromNow() });
+        return tCount('settings.trashSummary', entry.tabs.length, { tabs: String(entry.tabs.length), time: moment(entry.deletedAt).fromNow() });
     }
 }
 
