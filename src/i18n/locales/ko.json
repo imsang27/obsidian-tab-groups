@@ -41,6 +41,8 @@
     "settings.lockGroupedTabsDesc": "그룹에 속한 탭의 노트가 바뀌지 않게 합니다. 링크·탐색기·빠른 전환기로 연 노트는 그룹 밖의 새 탭에 열리고, 탭 메뉴에서 그룹에 넣으면 그 탭도 잠깁니다. 탭을 고정하지 않으므로 탭 위치는 그대로입니다.",
     "settings.openInGroup": "새 탭을 지금 그룹에 열기",
     "settings.openInGroupDesc": "보고 있는 탭이 그룹에 있으면, 거기서 새 탭으로 연 노트(새 탭으로 연 링크, 그룹 탭 잠금 중에 연 노트)가 그 그룹에 들어갑니다. 새 탭 명령으로 연 탭은 지금처럼 맨 끝, 그룹 밖에 열립니다.",
+    "settings.goToGroupedTab": "노트가 열린 그룹 탭으로 가기",
+    "settings.goToGroupedTabDesc": "탐색기에서 누른 노트가 이미 그룹 탭에 열려 있으면, 보고 있는 탭에 또 열지 않고 그 탭으로 갑니다. 그룹 탭 잠금이 켜져 있으면 늘 이렇게 동작합니다.",
     "settings.suggestGroupName": "새 그룹의 이름과 색 제안",
     "settings.suggestGroupNameDesc": "탭 노트가 있는 폴더 이름을 그룹 이름으로 미리 채우고, 그 이름에서 색을 골라 같은 폴더면 같은 색이 되게 합니다. 둘 다 바꿀 수 있습니다.",
     "settings.tabMenuSubmenu": "그룹 항목을 하위 메뉴로 묶기",
