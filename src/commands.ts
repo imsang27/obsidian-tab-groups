@@ -3,7 +3,7 @@ import type TabGroupsPlugin from './main';
 import type { TabGroupData } from './main';
 import { t } from './i18n';
 import { addToGroup, createGroupWith, groupByFolder, moveGroupToNewWindow, newTabInGroup, openEditGroup, removeFromGroup, reopenGroup, ungroupedTabs } from './group-actions';
-import { GroupSet, confirmDeleteGroupSet, openGroupSet, promptSaveGroupSet } from './group-sets';
+import { GroupSet, confirmDeleteGroupSet, openGroupSetWithPrompt, promptSaveGroupSet } from './group-sets';
 import { TrashSuggestModal } from './group-trash';
 
 // ✨ 명령어 (명령 팔레트·단축키): 지금 선택된 탭을 기준으로 그룹을 다룹니다.
@@ -248,7 +248,7 @@ export function registerGroupSetCommands(plugin: TabGroupsPlugin) {
         name: t('command.openSet'),
         checkCallback: (checking) => {
             if (plugin.settings.groupSets.length === 0) return false;
-            if (!checking) new GroupSetSuggestModal(plugin.app, plugin.settings.groupSets, set => { void openGroupSet(plugin, set); }).open();
+            if (!checking) new GroupSetSuggestModal(plugin.app, plugin.settings.groupSets, set => { openGroupSetWithPrompt(plugin, set); }).open();
             return true;
         },
     });

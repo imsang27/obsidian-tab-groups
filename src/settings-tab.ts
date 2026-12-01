@@ -4,7 +4,7 @@ import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t } from './i18
 import { GroupStyle } from './group-style';
 import type { LabelTabCount } from './settings';
 import { confirmDeleteGroup, reopenGroup } from './group-actions';
-import { GroupSet, confirmDeleteGroupSet, openGroupSet, saveGroupSet } from './group-sets';
+import { GroupSet, confirmDeleteGroupSet, openGroupSetWithPrompt, saveGroupSet } from './group-sets';
 import { onEnter } from './ui/group-modals';
 
 // ✨ 설정 → 커뮤니티 플러그인 → Tab Groups 화면
@@ -49,9 +49,19 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 control: { type: 'toggle', key: 'lockGroupedTabs' },
             },
             {
+                name: t('settings.openInGroup'),
+                desc: t('settings.openInGroupDesc'),
+                control: { type: 'toggle', key: 'openInGroup' },
+            },
+            {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
+            },
+            {
+                name: t('settings.tabMenuSubmenu'),
+                desc: t('settings.tabMenuSubmenuDesc'),
+                control: { type: 'toggle', key: 'tabMenuSubmenu' },
             },
             {
                 type: 'list',
@@ -113,7 +123,9 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         if (key === 'labelTabCount') await this.changeLabelTabCount(value as LabelTabCount);
         if (key === 'removeEmptyGroups') await this.changeRemoveEmptyGroups(value === true);
         if (key === 'lockGroupedTabs') await this.changeLockGroupedTabs(value === true);
+        if (key === 'openInGroup') await this.changeOpenInGroup(value === true);
         if (key === 'suggestGroupName') await this.changeSuggestGroupName(value === true);
+        if (key === 'tabMenuSubmenu') await this.changeTabMenuSubmenu(value === true);
     }
 
     // 💡 옵시디언 1.13 미만용
@@ -160,11 +172,25 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 .onChange(value => { void this.changeLockGroupedTabs(value); }));
 
         new Setting(containerEl)
+            .setName(t('settings.openInGroup'))
+            .setDesc(t('settings.openInGroupDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.openInGroup)
+                .onChange(value => { void this.changeOpenInGroup(value); }));
+
+        new Setting(containerEl)
             .setName(t('settings.suggestGroupName'))
             .setDesc(t('settings.suggestGroupNameDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.suggestGroupName)
                 .onChange(value => { void this.changeSuggestGroupName(value); }));
+
+        new Setting(containerEl)
+            .setName(t('settings.tabMenuSubmenu'))
+            .setDesc(t('settings.tabMenuSubmenuDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.tabMenuSubmenu)
+                .onChange(value => { void this.changeTabMenuSubmenu(value); }));
 
         this.displayGroups(containerEl);
         this.displayGroupSets(containerEl);
@@ -289,7 +315,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         setting.addButton(btn => btn
             .setButtonText(t('settings.openSet'))
             .setTooltip(t('settings.openSetTip'))
-            .onClick(() => { void openGroupSet(this.plugin, set); }));
+            .onClick(() => { openGroupSetWithPrompt(this.plugin, set); }));
         setting.addButton(btn => btn
             .setButtonText(t('settings.deleteSet'))
             .setTooltip(t('settings.deleteSetTip'))
@@ -383,8 +409,18 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         await this.plugin.saveSettings();
     }
 
+    async changeOpenInGroup(enabled: boolean) {
+        this.plugin.settings.openInGroup = enabled;
+        await this.plugin.saveSettings();
+    }
+
     async changeSuggestGroupName(enabled: boolean) {
         this.plugin.settings.suggestGroupName = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeTabMenuSubmenu(enabled: boolean) {
+        this.plugin.settings.tabMenuSubmenu = enabled;
         await this.plugin.saveSettings();
     }
 
