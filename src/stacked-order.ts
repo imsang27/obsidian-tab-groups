@@ -1,5 +1,5 @@
 import { WorkspaceLeaf } from 'obsidian';
-import { internal } from './internal';
+import { InternalTabs, internal, setTabOrder } from './internal';
 
 // 💡 쌓인 탭(Stacked tabs) 모드의 탭 순서 도우미 (탭 이동·끌기·stacked-tabs.ts가 함께 씀)
 // 쌓인 탭 묶음에서는 탭 머리가 화면 사이(.workspace-tab-container)에 세로 막대로 놓입니다.
@@ -22,9 +22,7 @@ export function setStackedOrder(order: WorkspaceLeaf[]) {
     const first = order[0];
     const parent = first ? internal(first).parent as unknown as StackedTabsParent | null : null;
     if (!parent) return;
-    const active = parent.children[parent.currentTab ?? -1];
-    parent.children = order;
-    if (active && order.includes(active)) parent.currentTab = order.indexOf(active);
+    setTabOrder(parent as unknown as InternalTabs, order);
     parent.updateTabDisplay?.();
 }
 
