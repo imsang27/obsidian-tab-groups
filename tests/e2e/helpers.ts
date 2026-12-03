@@ -28,6 +28,7 @@ let mainWindow: string | null = null;
 export async function resetWorkspace(notes: string[] = NOTES, settings: Record<string, unknown> = {}) {
     mainWindow ??= await browser.getWindowHandle();
     await browser.switchToWindow(mainWindow);
+    await waitForFirstFrame();
     while (await $('.modal-container').isExisting()) {
         await browser.keys(Key.Escape);
         await browser.pause(100);
@@ -68,6 +69,17 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
 // 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
 // 진단용 (커밋해 PR로 올리지만 병합하지 않음): 기다리는 조건은 그대로 두고, 무엇이 얼마나 돌았는지 기록
 export const tabBarLog: string[] = [];
+
+// 💡 막 켠 옵시디언은 첫 화면을 그리기 전이라 애니메이션 시계(document.timeline)가 0에 멈춰 있을 수 있음 (느린 CI에서 몇 초)
+let firstFrameSeen = false;
+async function waitForFirstFrame() {
+    if (firstFrameSeen) return;
+    const started = Date.now();
+    await browser.waitUntil(() => browser.execute(() => Number(document.timeline.currentTime ?? 0) > 0), { timeout: 30000, interval: 50, timeoutMsg: 'Obsidian never drew its first frame' });
+    firstFrameSeen = true;
+    const took = Date.now() - started;
+    if (took > 100) tabBarLog.push(`[diag] first frame after ${took}ms`);
+}
 let tabBarCalls = 0;
 export async function waitForTabBar() {
     const call = ++tabBarCalls;
