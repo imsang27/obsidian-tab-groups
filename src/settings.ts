@@ -33,6 +33,8 @@ export interface TabGroupsSettings {
 	lockGroupedTabs: boolean;
 	// 💡 그룹 탭을 보고 있을 때 연 새 탭을 그 그룹에 넣을지 (#111)
 	openInGroup: boolean;
+	// 💡 탐색기에서 누른 노트가 이미 그룹 탭에 열려 있으면 그 탭으로 갈지 (잠금이 켜져 있으면 늘 감, #110)
+	goToGroupedTab: boolean;
 	// 💡 새 그룹 창에 탭 노트의 폴더 이름과 그 이름에서 정한 색을 미리 채울지
 	suggestGroupName: boolean;
 	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	removeEmptyGroups: false,
 	lockGroupedTabs: false,
 	openInGroup: false,
+	goToGroupedTab: false,
 	suggestGroupName: false,
 	tabMenuSubmenu: false,
 	groupSets: [],

@@ -41,6 +41,8 @@
     "settings.lockGroupedTabsDesc": "Impede que a nota de uma aba agrupada seja substituída. Uma nota aberta a partir dela (link, explorador de arquivos, alternador rápido) abre em uma nova aba fora do grupo; adicione essa aba ao grupo pelo menu da aba para mantê-la. As abas não são fixadas, então ficam onde estão.",
     "settings.openInGroup": "Abrir novas abas no grupo atual",
     "settings.openInGroupDesc": "Quando a aba em que você está faz parte de um grupo, uma nota aberta a partir dela em uma nova aba (um link aberto em nova aba, ou qualquer nota com as abas do grupo bloqueadas) entra nesse grupo. O comando Nova aba continua abrindo no final, fora dos grupos.",
+    "settings.goToGroupedTab": "Ir para a aba agrupada que já tem a nota",
+    "settings.goToGroupedTabDesc": "Quando uma nota clicada no explorador de arquivos já está aberta em uma aba agrupada, vai para essa aba em vez de abrir a nota de novo na aba atual. Sempre ativo enquanto as abas agrupadas estão bloqueadas.",
     "settings.suggestGroupName": "Sugerir nome e cor para novos grupos",
     "settings.suggestGroupNameDesc": "Preenche o nome com a pasta da nota da aba e escolhe uma cor a partir desse nome, para que a mesma pasta tenha a mesma cor. Você ainda pode mudar os dois.",
     "settings.tabMenuSubmenu": "Agrupar em um submenu",

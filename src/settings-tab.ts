@@ -54,6 +54,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 control: { type: 'toggle', key: 'openInGroup' },
             },
             {
+                name: t('settings.goToGroupedTab'),
+                desc: t('settings.goToGroupedTabDesc'),
+                control: { type: 'toggle', key: 'goToGroupedTab' },
+            },
+            {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
@@ -124,6 +129,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         if (key === 'removeEmptyGroups') await this.changeRemoveEmptyGroups(value === true);
         if (key === 'lockGroupedTabs') await this.changeLockGroupedTabs(value === true);
         if (key === 'openInGroup') await this.changeOpenInGroup(value === true);
+        if (key === 'goToGroupedTab') await this.changeGoToGroupedTab(value === true);
         if (key === 'suggestGroupName') await this.changeSuggestGroupName(value === true);
         if (key === 'tabMenuSubmenu') await this.changeTabMenuSubmenu(value === true);
     }
@@ -177,6 +183,13 @@ export class TabGroupsSettingTab extends PluginSettingTab {
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.openInGroup)
                 .onChange(value => { void this.changeOpenInGroup(value); }));
+
+        new Setting(containerEl)
+            .setName(t('settings.goToGroupedTab'))
+            .setDesc(t('settings.goToGroupedTabDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.goToGroupedTab)
+                .onChange(value => { void this.changeGoToGroupedTab(value); }));
 
         new Setting(containerEl)
             .setName(t('settings.suggestGroupName'))
@@ -411,6 +424,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
 
     async changeOpenInGroup(enabled: boolean) {
         this.plugin.settings.openInGroup = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeGoToGroupedTab(enabled: boolean) {
+        this.plugin.settings.goToGroupedTab = enabled;
         await this.plugin.saveSettings();
     }
 

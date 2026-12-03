@@ -41,6 +41,8 @@
     "settings.lockGroupedTabsDesc": "防止组内标签页中的笔记被替换。从中打开的笔记（链接、文件列表、快速切换）会在组外的新标签页中打开；如需保留，请通过标签页菜单将该标签页加入组。标签页不会被固定，位置保持不变。",
     "settings.openInGroup": "在当前分组中打开新标签页",
     "settings.openInGroupDesc": "当前标签页属于某个分组时，从它在新标签页中打开的笔记（在新标签页中打开的链接，或锁定分组标签页时打开的任何笔记）会加入该分组。“新标签页”命令仍在末尾、分组之外打开。",
+    "settings.goToGroupedTab": "前往已打开该笔记的组内标签页",
+    "settings.goToGroupedTabDesc": "在文件列表中点击的笔记已在组内标签页中打开时，前往该标签页，而不是在当前标签页再打开一次。锁定组内标签页时始终如此。",
     "settings.suggestGroupName": "为新组建议名称和颜色",
     "settings.suggestGroupNameDesc": "以标签页笔记所在的文件夹名作为组名，并根据该名称选择颜色，同一文件夹总是同一颜色。两者都可以修改。",
     "settings.tabMenuSubmenu": "将分组项放入子菜单",
