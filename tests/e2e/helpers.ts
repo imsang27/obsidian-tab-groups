@@ -66,11 +66,30 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
 
 // 💡 탭 바의 애니메이션이 끝날 때까지 기다립니다. 옵시디언 1.15부터 탭을 열고 닫으면 탭 너비가 0.2초쯤 늘고 줄어,
 // 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
+// 진단용 (커밋해 PR로 올리지만 병합하지 않음): 기다리는 조건은 그대로 두고, 무엇이 얼마나 돌았는지 기록
+export const tabBarLog: string[] = [];
 export async function waitForTabBar() {
-    await browser.waitUntil(() => browser.execute(() => !document.getAnimations().some(animation => {
+    const started = Date.now();
+    let last: string[] = [];
+    let polls = 0;
+    const describe = () => browser.execute(() => document.getAnimations().flatMap(animation => {
         const target = (animation.effect as KeyframeEffect | null)?.target;
-        return target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container'));
-    })), { timeoutMsg: 'the tab bar kept animating' });
+        if (!(target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container')))) return [];
+        const timing = animation.effect?.getComputedTiming();
+        const name = animation instanceof CSSAnimation ? `css-anim:${animation.animationName}` : animation instanceof CSSTransition ? `css-trans:${animation.transitionProperty}` : `script:${animation.id || '?'}`;
+        return [`${name} on <${target.tagName.toLowerCase()} .${[...target.classList].join('.')}> state=${animation.playState} iter=${String(timing?.iterations)} dur=${String(timing?.duration)} t=${Math.round(Number(animation.currentTime ?? -1))} rate=${animation.playbackRate} hidden=${document.hidden} vis=${document.visibilityState}`];
+    }));
+    try {
+        await browser.waitUntil(async () => {
+            polls++;
+            last = await describe();
+            return last.length === 0;
+        }, { timeoutMsg: 'the tab bar kept animating' });
+    } catch (e) {
+        throw new Error(`[diag] the tab bar kept animating after ${Date.now() - started}ms, ${polls} polls: ${last.join(' | ')}`);
+    }
+    const took = Date.now() - started;
+    if (took > 700) tabBarLog.push(`[diag] settled after ${took}ms, ${polls} polls`);
 }
 
 // 💡 탭을 골라 "새 창으로 옮기기" 명령으로 팝아웃 창을 엽니다. 팝아웃 창의 핸들을 돌려줍니다. (지금 창은 그대로)

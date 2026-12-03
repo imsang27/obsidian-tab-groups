@@ -6,7 +6,7 @@ import * as path from 'path';
 export const config: WebdriverIO.Config = {
     runner: 'local',
     framework: 'mocha',
-    specs: ['./tests/e2e/specs/**/*.e2e.ts'],
+    specs: ['./tests/e2e/specs/aa-probe-*.e2e.ts', './tests/e2e/specs/commands.e2e.ts'],
     maxInstances: 1,
 
     capabilities: [{

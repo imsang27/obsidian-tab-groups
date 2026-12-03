@@ -36,7 +36,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                obsidian: [latest, earliest]
+                obsidian: [latest]
         name: e2e (${{ matrix.obsidian }})
         runs-on: ubuntu-latest
         timeout-minutes: 15
