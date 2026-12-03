@@ -65,3 +65,9 @@ export function t(key: StringKey, vars: Record<string, string> = {}): string {
     const text = strings[key] || en[key];
     return text.replace(/\{(\w+)\}/g, (match, name: string) => vars[name] ?? match);
 }
+
+// 💡 개수가 1이면 단수형 문구(키 + One, 예: "1 tab")를, 아니면 그 키의 문구("2 tabs")를 씁니다.
+type CountKey = { [K in StringKey]: `${K}One` extends StringKey ? K : never }[StringKey];
+export function tCount(key: CountKey, count: number, vars: Record<string, string> = {}): string {
+    return t(count === 1 ? `${key}One` : key, vars);
+}

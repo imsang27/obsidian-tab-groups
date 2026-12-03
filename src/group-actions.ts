@@ -1,5 +1,5 @@
 import { FileView, Notice, WorkspaceLeaf, WorkspaceSplit } from 'obsidian';
-import { t } from './i18n';
+import { t, tCount } from './i18n';
 import { internal } from './internal';
 import { savedTabFile } from './saved-tabs';
 import type TabGroupsPlugin from './main';
@@ -112,18 +112,18 @@ export function confirmDeleteGroup(plugin: TabGroupsPlugin, groupId: string, onD
         await plugin.deleteGroup(groupId);
         onDeleted?.();
     };
+    const name = groupData.name || t('group.unnamed');
     const count = plugin.groupLeaves(groupId).length;
-    if (count === 0) {
-        void remove();
+    // 💡 숨긴 그룹은 열린 탭은 없어도 기억한 탭이 있어서, 지우면 그 목록을 잃음: 이때도 물어봄 (#113)
+    const remembered = count === 0 ? groupData.tabs.length : 0;
+    if (count === 0 && remembered === 0) {
+        void remove(); // 💡 빈 그룹은 잃을 게 없어서 바로 지움
         return;
     }
-    new ConfirmModal(
-        plugin.app,
-        t('confirm.deleteTitle'),
-        t('confirm.deleteDesc', { name: groupData.name || t('group.unnamed'), count: String(count) }),
-        t('confirm.delete'),
-        remove,
-    ).open();
+    const desc = count > 0
+        ? tCount('confirm.deleteDesc', count, { name, count: String(count) })
+        : tCount('confirm.deleteHiddenDesc', remembered, { name, count: String(remembered) });
+    new ConfirmModal(plugin.app, t('confirm.deleteTitle'), desc, t('confirm.delete'), remove).open();
 }
 
 // 💡 숨은 그룹 다시 열기: 기억한 탭들을 지금 탭 바 끝에 원래 순서대로 열고, 같은 그룹으로 묶어 펼칩니다.

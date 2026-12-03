@@ -9,6 +9,7 @@ import { StackedGroupDrop } from './stacked-drag';
 import { StackedTabDrag } from './stacked-tab-drag';
 import { GroupLayout, SortingOptions } from './group-layout';
 import { GroupLock } from './group-lock';
+import { GroupTrash } from './group-trash';
 import { TabMoveTracker } from './tab-move';
 import { registerHiddenTabSkip } from './hidden-tab-skip';
 import { registerHiddenTabActivation } from './hidden-tab-activate';
@@ -62,6 +63,9 @@ export default class TabGroupsPlugin extends Plugin {
 
     // ✨ 그룹 탭 잠금(고정) 담당
     lock: GroupLock = new GroupLock(this);
+
+    // ✨ 지운 그룹을 잠시 보관하는 휴지통
+    trash: GroupTrash = new GroupTrash(this);
 
     // ✨ Vertical Tabs 플러그인의 세로 탭 목록에 그룹 표시
     verticalTabs: VerticalTabsCompat = new VerticalTabsCompat(this);
@@ -126,6 +130,7 @@ export default class TabGroupsPlugin extends Plugin {
         );
 
         this.lock.register();
+        this.trash.register();
         this.groupDrop.register();
         this.tabDrag.register();
         this.verticalTabsDrag.register();
@@ -260,7 +265,9 @@ export default class TabGroupsPlugin extends Plugin {
 
     // 💡 그룹 삭제 (크롬과 같음): 그룹의 탭을 모두 닫고 그룹 정보도 지웁니다.
     // 크롬처럼 닫은 탭 다시 열기(Ctrl+Shift+T)로 되살릴 수 있습니다. (열린 탭이 없던 그룹은 되살리지 않음)
+    // 휴지통에도 넣어, 나중에 설정이나 명령으로 되살릴 수 있습니다. (#113)
     async deleteGroup(groupId: string) {
+        this.trash.add(groupId);
         const leaves = this.groupLeaves(groupId);
         if (leaves.length > 0) this.reopen.rememberGroupClose(groupId);
         else this.reopen.forget(groupId);

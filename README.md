@@ -23,6 +23,7 @@ Chrome-style tab groups for Obsidian. Name and color related tabs, and collapse 
 * **Open from the file explorer:** Clicking a note that is already open inside a collapsed group expands the group and switches to that tab instead of opening a new one.
 * **Saved across restarts:** Groups, their colors, the tabs they contain, and their collapsed state are restored when Obsidian reopens.
 * **Hide and reopen groups:** Like Chrome, hide a group to close its tabs while keeping the group. Reopen it later from the settings or the command palette, and its tabs come back in the same order. Renamed notes are followed.
+* **Trash for deleted groups:** A deleted group goes to the trash with its name, color and tabs, and stays there for 7 days (the last 15 groups). Restore it from the settings or the command palette to bring it back with its tabs. **Undo close tab** (Ctrl+Shift+T) right after deleting also brings it back.
 * **Reopen closed tabs into their group:** Like Chrome, **Undo close tab** (Ctrl+Shift+T) puts a closed tab back in its group, in the same place. If you hid or deleted a whole group, it brings back the whole group with all its tabs.
 
   ![Hiding the Reading group from its label's menu, then reopening it from the command palette with Reopen a hidden group](./docs/images/demo-hide.gif)
@@ -60,6 +61,7 @@ Run these from the command palette, or assign hotkeys in **Settings → Hotkeys*
 * **Collapse all groups** / **Expand all groups**
 * **Go to the next group** / **Go to the previous group** (the first tab of the next or previous group in the same pane, wrapping around at the ends. A collapsed group expands.)
 * **Save the current groups as a set** / **Open a saved group set** / **Delete a saved group set** (opening adds the set's groups at the end of the current pane. Saving with an existing name replaces that set.)
+* **Restore a deleted group from the trash** (pick the group from a list)
 
 ## ⚙️ Settings
 ---
@@ -83,7 +85,8 @@ Open **Settings → Community plugins → Tab Groups**.
 * **Suggest a name and color for new groups:** Off by default. When on, the window for a new group fills in the folder of the tab's note as the name, with a color picked from that name, so the same folder always gets the same color (unless another group already uses it). Notes at the top of the vault get no name. You can still change both.
 * **Group items in a submenu:** Off by default. When on, the tab menu shows a single **Tab group** entry with the group items (remove from group, add to a group, create tab group) in its submenu, so the menu stays short however many groups you have.
 * **Tab groups:** Lists every group with the number of open tabs. Hidden groups show how many tabs they remember, with a **Reopen** button. Select **Delete group** to remove the ones you no longer need.
-* **Group sets:** Lists every saved set with its number of groups and tabs. Type a name under **New set** and select **Save current groups** to save the current groups as a set (an existing name replaces that set). Select **Open** to open a set's groups at the end of the current pane, or **Delete set** to remove it (open tabs stay as they are).
+* **Group sets:** Lists every saved set with its number of groups and tabs. Type a name under **New set** and select **Save current groups** to save the current groups as a set (an existing name replaces that set). Select **Open** to open a set's groups at the end of the current pane, or **Delete set** to remove it after confirming (open tabs stay as they are).
+* **Trash:** Lists the deleted groups with their number of tabs and when they were deleted. Select **Restore** to bring a group back with its tabs, **Delete permanently** to remove one, or **Empty trash** to remove them all (both ask first).
 
 ## 📝 Scope
 ---
