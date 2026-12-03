@@ -23,11 +23,12 @@ Chrome-style tab groups for Obsidian. Name and color related tabs, and collapse 
 * **Open from the file explorer:** Clicking a note that is already open inside a collapsed group expands the group and switches to that tab instead of opening a new one.
 * **Saved across restarts:** Groups, their colors, the tabs they contain, and their collapsed state are restored when Obsidian reopens.
 * **Hide and reopen groups:** Like Chrome, hide a group to close its tabs while keeping the group. Reopen it later from the settings or the command palette, and its tabs come back in the same order. Renamed notes are followed.
+* **Trash for deleted groups:** A deleted group goes to the trash with its name, color and tabs, and stays there for 7 days (the last 15 groups). Restore it from the settings or the command palette to bring it back with its tabs. **Undo close tab** (Ctrl+Shift+T) right after deleting also brings it back.
 * **Reopen closed tabs into their group:** Like Chrome, **Undo close tab** (Ctrl+Shift+T) puts a closed tab back in its group, in the same place. If you hid or deleted a whole group, it brings back the whole group with all its tabs.
 
   ![Hiding the Reading group from its label's menu, then reopening it from the command palette with Reopen a hidden group](./docs/images/demo-hide.gif)
 
-* **Group sets:** Like workspaces, save your current groups (names, colors, collapsed state and tabs) as a named set, and open the set again later. Renamed notes are followed.
+* **Group sets:** Like workspaces, save your current groups (names, colors, collapsed state and tabs) as a named set, and open the set again later. Renamed notes are followed. If a group with the same name is already there, you can merge the set into it (only the missing tabs are added), replace it to bring the group back to how it was saved (missing tabs open, and tabs added later leave the group but stay open), or open it again as a new group.
 * **11 languages:** The tab menu and group windows follow the Obsidian language by default. You can pick a language in the plugin settings. [Help translate](./docs/translating.md) it into your language!
 * **Pop-out windows:** Groups are shown and kept in pop-out windows too.
 * **Works with [Vertical Tabs](https://github.com/oxdc/obsidian-vertical-tabs):** In its vertical tab list, grouped tabs get the group's color in the chosen group style and a header with the group's name and tab count. Click the header to collapse or expand the group, or right-click it for the group window. Right-clicking a tab in the list shows the same group items as the tab bar menu (remove from group, add to another group, create tab group). Dragging a tab in the list shows where it will go like in the tab bar, in the group's color when it will join the group. The slot follows the cursor like in the tab bar: past the middle of a row (or a group's header) puts the tab after it, and at the end of a group, the lower half of its last tab joins while further down stays out.
@@ -60,6 +61,7 @@ Run these from the command palette, or assign hotkeys in **Settings → Hotkeys*
 * **Collapse all groups** / **Expand all groups**
 * **Go to the next group** / **Go to the previous group** (the first tab of the next or previous group in the same pane, wrapping around at the ends. A collapsed group expands.)
 * **Save the current groups as a set** / **Open a saved group set** / **Delete a saved group set** (opening adds the set's groups at the end of the current pane. Saving with an existing name replaces that set.)
+* **Restore a deleted group from the trash** (pick the group from a list)
 
 ## ⚙️ Settings
 ---
@@ -77,11 +79,15 @@ Open **Settings → Community plugins → Tab Groups**.
 
 * **Tab count on group labels:** **Off** (default), **Collapsed groups**, or **All groups**. Shows how many tabs a group has next to its name, counting the hidden tabs of a collapsed group.
 * **Remove a group when its last tab closes:** Off by default. When on, closing the last tab of a group deletes the group, like Chrome. When off, the group stays so you can add tabs to it again. Hidden groups are never removed.
-* **Lock grouped tabs:** Off by default. When on, a note opened from a grouped tab (a link, the file explorer or the quick switcher) opens in a new tab outside the group, so the grouped tab keeps its note. Add the new tab to the group from the tab menu to lock it too. Tabs aren't pinned, so they stay where they are. Going back or forward inside a grouped tab still changes its note, and only tabs in the main window are locked.
+* **Lock grouped tabs:** Off by default. When on, a note opened from a grouped tab (a link, the file explorer or the quick switcher) opens in a new tab outside the group, so the grouped tab keeps its note. Add the new tab to the group from the tab menu to lock it too. A note that's already open in a grouped tab isn't opened twice: clicking it in the file explorer goes to that tab. Tabs aren't pinned, so they stay where they are. Going back or forward inside a grouped tab still changes its note, and only tabs in the main window are locked.
+* **Open new tabs in the current group:** Off by default. When on, a note you open in a new tab from a grouped tab (a link opened in a new tab, or any note while **Lock grouped tabs** is on) joins that group. The **New tab** command still opens at the end of the tab bar, outside groups.
+* **Go to the grouped tab that already has the note:** Off by default. When on, clicking a note in the file explorer that's already open in a grouped tab goes to that tab, instead of opening the note again in the tab you're on. **Lock grouped tabs** always does this, so this setting is for when the lock is off.
 * **Suggest a name and color for new groups:** Off by default. When on, the window for a new group fills in the folder of the tab's note as the name, with a color picked from that name, so the same folder always gets the same color (unless another group already uses it). Notes at the top of the vault get no name. You can still change both.
+* **Group items in a submenu:** Off by default. When on, the tab menu shows a single **Tab group** entry with the group items (remove from group, add to a group, create tab group) in its submenu, so the menu stays short however many groups you have.
 * **Group list:** **Ribbon button**, **Off** (default) or **Sidebar panel**, chosen with a three-way switch. **Ribbon button** adds a button to the left ribbon that lists your groups in a menu. **Sidebar panel** keeps the list in a sidebar tab, with each group's color and tab count (right-click a group for the group window). Select a group to go to it: a collapsed group expands and a hidden group reopens.
 * **Tab groups:** Lists every group with the number of open tabs. Hidden groups show how many tabs they remember, with a **Reopen** button. Select **Delete group** to remove the ones you no longer need.
-* **Group sets:** Lists every saved set with its number of groups and tabs. Type a name under **New set** and select **Save current groups** to save the current groups as a set (an existing name replaces that set). Select **Open** to open a set's groups at the end of the current pane, or **Delete set** to remove it (open tabs stay as they are).
+* **Group sets:** Lists every saved set with its number of groups and tabs. Type a name under **New set** and select **Save current groups** to save the current groups as a set (an existing name replaces that set). Select **Open** to open a set's groups at the end of the current pane, or **Delete set** to remove it after confirming (open tabs stay as they are).
+* **Trash:** Lists the deleted groups with their number of tabs and when they were deleted. Select **Restore** to bring a group back with its tabs, **Delete permanently** to remove one, or **Empty trash** to remove them all (both ask first).
 
 ## 📝 Scope
 ---

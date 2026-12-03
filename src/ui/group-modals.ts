@@ -174,6 +174,38 @@ export class ConfirmModal extends Modal {
     }
 }
 
+// ✨ 몇 가지 중 하나를 고르는 창 (취소 버튼은 늘 맨 앞에)
+export interface Choice {
+    text: string;
+    cta?: boolean;
+    onClick: () => void | Promise<void>;
+}
+
+export class ChoiceModal extends Modal {
+    constructor(app: App, private title: string, private message: string, private choices: Choice[]) {
+        super(app);
+    }
+
+    onOpen() {
+        this.titleEl.setText(this.title);
+        this.contentEl.createEl('p', { text: this.message });
+        const setting = new Setting(this.contentEl)
+            .addButton(btn => btn
+                .setButtonText(t('confirm.cancel'))
+                .onClick(() => this.close()));
+        for (const choice of this.choices) {
+            setting.addButton(btn => {
+                btn.setButtonText(choice.text).onClick(() => { this.close(); void choice.onClick(); });
+                if (choice.cta) btn.setCta();
+            });
+        }
+    }
+
+    onClose() {
+        this.contentEl.empty();
+    }
+}
+
 // 💡 이름 칸에서 Enter를 누르면 만들기·저장 (한글 등 입력 조합 중의 Enter는 무시)
 // ✨ 그룹 세트 이름 묻기 (같은 이름이면 그 세트를 바꿔 씀)
 export class GroupSetNameModal extends Modal {

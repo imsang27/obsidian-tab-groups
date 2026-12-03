@@ -46,7 +46,7 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
         // 💡 지난 테스트에서 닫은 탭이 닫은 탭 다시 열기로 열리지 않게
         (workspace as unknown as { undoHistory: unknown[] }).undoHistory.length = 0;
         plugin.reopen.clear();
-        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, suggestGroupName: false, groupList: 'off', groupSets: [] }, settings);
+        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, openInGroup: false, goToGroupedTab: false, suggestGroupName: false, tabMenuSubmenu: false, groupList: 'off', groupSets: [], trash: [] }, settings);
         plugin.applyGroupStyle();
         await (plugin as unknown as { groupList: { apply(): Promise<void> } }).groupList.apply(); // 💡 그룹 목록(리본 버튼·사이드바 패널)도 설정대로
         await plugin.saveSettings();
