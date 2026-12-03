@@ -66,11 +66,22 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
 
 // 💡 탭 바의 애니메이션이 끝날 때까지 기다립니다. 옵시디언 1.15부터 탭을 열고 닫으면 탭 너비가 0.2초쯤 늘고 줄어,
 // 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
+// 💡 끝없이 도는 애니메이션(불러오는 중 표시 등)은 끝나지 않으니 기다리지 않습니다. 막 켜진 옵시디언은 느려서 넉넉히 기다리고,
+// 그래도 안 끝나면 어떤 애니메이션이었는지 오류에 적습니다. (CI에서 첫 테스트가 가끔 여기서 멈췄음)
 export async function waitForTabBar() {
-    await browser.waitUntil(() => browser.execute(() => !document.getAnimations().some(animation => {
-        const target = (animation.effect as KeyframeEffect | null)?.target;
-        return target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container'));
-    })), { timeoutMsg: 'the tab bar kept animating' });
+    let running: string[] = [];
+    const stopped = browser.waitUntil(async () => {
+        running = await browser.execute(() => document.getAnimations().flatMap(animation => {
+            const target = (animation.effect as KeyframeEffect | null)?.target;
+            const inTabBar = target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container'));
+            const endless = animation.effect?.getComputedTiming().iterations === Infinity;
+            if (!inTabBar || endless || animation.playState !== 'running') return [];
+            const name = animation instanceof CSSAnimation ? animation.animationName : animation instanceof CSSTransition ? animation.transitionProperty : 'script';
+            return [`${name} on .${[...target.classList].join('.')}`];
+        }));
+        return running.length === 0;
+    }, { timeout: 10000 });
+    await stopped.catch(() => { throw new Error(`the tab bar kept animating: ${running.join(', ')}`); });
 }
 
 // 💡 탭을 골라 "새 창으로 옮기기" 명령으로 팝아웃 창을 엽니다. 팝아웃 창의 핸들을 돌려줍니다. (지금 창은 그대로)
