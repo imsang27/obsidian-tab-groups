@@ -38,7 +38,7 @@
     "settings.removeEmptyGroups": "Excluir o grupo ao fechar sua última aba",
     "settings.removeEmptyGroupsDesc": "Ao fechar a última aba de um grupo, o grupo também é excluído, como no Chrome. Desativado, o grupo é mantido para ser usado de novo.",
     "settings.lockGroupedTabs": "Bloquear abas agrupadas",
-    "settings.lockGroupedTabsDesc": "Impede que a nota de uma aba agrupada seja substituída. Uma nota aberta a partir dela (link, explorador de arquivos, alternador rápido) abre em uma nova aba fora do grupo; adicione essa aba ao grupo pelo menu da aba para mantê-la. As abas não são fixadas, então ficam onde estão.",
+    "settings.lockGroupedTabsDesc": "Impede que a nota de uma aba agrupada seja substituída. Uma nota aberta a partir dela (link, Explorador de arquivos, Navegação rápida) abre em uma nova aba fora do grupo; adicione essa aba ao grupo pelo menu da aba para mantê-la. As abas não são fixadas, então ficam onde estão.",
     "settings.openInGroup": "Abrir novas abas no grupo atual",
     "settings.openInGroupDesc": "Quando a aba em que você está faz parte de um grupo, uma nota aberta a partir dela em uma nova aba (um link aberto em nova aba, ou qualquer nota com as abas do grupo bloqueadas) entra nesse grupo. O comando Nova aba continua abrindo no final, fora dos grupos.",
     "settings.goToGroupedTab": "Ir para a aba agrupada que já tem a nota",
