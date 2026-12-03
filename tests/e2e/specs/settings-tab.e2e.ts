@@ -301,7 +301,7 @@ describe('settings tab', function () {
             for (const id of [...plugin.groups.keys()]) await plugin.deleteGroup(id);
         });
         await openSettings();
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText(expect.stringContaining('1 tabs'));
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText(expect.stringContaining('1 tab · deleted'));
 
         await settingItem('Work').$('button=Restore').click();
         await inMainWindow(() => waitForMembers('Work', ['Alpha']));
