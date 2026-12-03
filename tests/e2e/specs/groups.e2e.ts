@@ -288,6 +288,23 @@ describe('groups', function () {
         expect((await tabs()).map(info => info.title)).toEqual(['Alpha', 'Epsilon', 'Beta', 'Gamma', 'Delta']);
     });
 
+    // 💡 그룹 탭에서 새 탭으로 연 노트는 그룹 밖(그룹 뒤)으로 옮겨지는데, 그 탭을 한 번 누르면 바로 그 탭이 열려야 함 (#124)
+    // (옵시디언은 탭 머리를 누르면 탭 머리 목록에서의 자리로 탭을 골라서, 그 목록도 함께 옮기지 않으면 옆 탭이 열렸음)
+    for (const [how, lock] of [['with Ctrl+click', false], ['from a locked grouped tab', true]] as const) {
+        it(`selects a tab opened ${how} on the first click`, async function () {
+            await resetWorkspace(undefined, { lockGroupedTabs: lock });
+            await createGroup('Alpha', 'Work');
+            await addToGroup('Beta', 'Work');
+            await selectTab('Alpha');
+            await browser.executeObsidian(async ({ app }, lock) => { await app.workspace.openLinkText('Epsilon', '', !lock); }, lock);
+            await browser.waitUntil(async () => (await tabs()).map(info => info.title).join() === 'Alpha,Beta,Epsilon,Gamma,Delta', {
+                timeoutMsg: `tabs: ${(await tabs()).map(info => info.title).join()}`,
+            });
+            await selectTab('Epsilon');
+            expect((await tab('Epsilon')).active).toBe(true);
+        });
+    }
+
     // 💡 탭 우클릭 메뉴의 그룹 항목: 기본은 메뉴에 바로, 설정을 켜면 "Tab group" 하위 메뉴 하나에 (#115)
     const menuItem = (title: string) => $(`.//div[contains(@class, "menu-item-title") and normalize-space()='${title}']`);
     const setSubmenu = (on: boolean) => browser.executeObsidian(async ({ plugins }, on) => {
