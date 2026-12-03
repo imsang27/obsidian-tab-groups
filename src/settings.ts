@@ -3,6 +3,7 @@ import type { GroupStyle } from './group-style';
 import type { SavedTab } from './saved-tabs';
 import type { GroupSet } from './group-sets';
 import type { TrashedGroup } from './group-trash-rules';
+import type { GroupListMode } from './group-list';
 
 // ✨ 플러그인이 data.json에 저장할 데이터의 형태를 정의
 export interface SavedGroupData {
@@ -39,6 +40,8 @@ export interface TabGroupsSettings {
 	suggestGroupName: boolean;
 	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
 	tabMenuSubmenu: boolean;
+	// 💡 그룹 목록을 보여 줄 곳 (ribbon: 왼쪽 리본 버튼의 메뉴, off: 안 보임, panel: 사이드바 패널)
+	groupList: GroupListMode;
 	// 💡 이름 붙여 저장해 둔 그룹 구성 (명령으로 저장·열기·삭제)
 	groupSets: GroupSet[];
 	// 💡 휴지통: 지운 그룹 (새것이 앞, 최근 15개·7일까지)
@@ -56,6 +59,7 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	goToGroupedTab: false,
 	suggestGroupName: false,
 	tabMenuSubmenu: false,
+	groupList: 'off',
 	groupSets: [],
 	trash: [],
 };

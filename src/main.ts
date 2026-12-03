@@ -10,6 +10,7 @@ import { StackedTabDrag } from './stacked-tab-drag';
 import { GroupLayout, SortingOptions } from './group-layout';
 import { GroupLock } from './group-lock';
 import { GroupTrash } from './group-trash';
+import { GroupList } from './group-list';
 import { TabMoveTracker } from './tab-move';
 import { registerHiddenTabSkip } from './hidden-tab-skip';
 import { registerHiddenTabActivation } from './hidden-tab-activate';
@@ -66,6 +67,8 @@ export default class TabGroupsPlugin extends Plugin {
 
     // ✨ 지운 그룹을 잠시 보관하는 휴지통
     trash: GroupTrash = new GroupTrash(this);
+    // ✨ 그룹 목록 (리본 버튼 메뉴 또는 사이드바 패널)
+    groupList: GroupList = new GroupList(this);
 
     // ✨ Vertical Tabs 플러그인의 세로 탭 목록에 그룹 표시
     verticalTabs: VerticalTabsCompat = new VerticalTabsCompat(this);
@@ -105,6 +108,7 @@ export default class TabGroupsPlugin extends Plugin {
                 this.layout.setupObservers();
                 this.enforcePhysicalSorting();
                 this.settingTab?.updateGroups(); // 💡 탭을 닫아 그룹이 숨겨지는 등 목록 내용이 바뀌었을 수 있음
+                this.groupList.refresh();
             }),
         );
 
@@ -131,6 +135,7 @@ export default class TabGroupsPlugin extends Plugin {
 
         this.lock.register();
         this.trash.register();
+        this.groupList.register();
         this.groupDrop.register();
         this.tabDrag.register();
         this.verticalTabsDrag.register();
@@ -205,6 +210,7 @@ export default class TabGroupsPlugin extends Plugin {
         });
         await this.saveData(this.settings);
         this.settingTab?.updateGroups();
+        this.groupList.refresh();
     }
 
     // 💡 탭 바를 다시 정리합니다. (여러 모듈이 그룹을 바꾼 뒤 부름. 실제 작업은 group-layout.ts)
