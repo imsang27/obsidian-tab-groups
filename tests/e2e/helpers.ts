@@ -68,10 +68,15 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
 // 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
 // 진단용 (커밋해 PR로 올리지만 병합하지 않음): 기다리는 조건은 그대로 두고, 무엇이 얼마나 돌았는지 기록
 export const tabBarLog: string[] = [];
+let tabBarCalls = 0;
 export async function waitForTabBar() {
+    const call = ++tabBarCalls;
     const started = Date.now();
     let last: string[] = [];
     let polls = 0;
+    const samples: string[] = [];
+    // 화면이 그려지고 있는지: 문서 시간표(애니메이션 시계)와 실제 시간이 함께 가는지, 창이 보이고 초점이 있는지
+    const clock = () => browser.execute(() => `timeline=${Math.round(Number(document.timeline.currentTime ?? -1))} now=${Math.round(performance.now())} focus=${document.hasFocus()} vis=${document.visibilityState} anims=${document.getAnimations().length}`);
     const describe = () => browser.execute(() => document.getAnimations().flatMap(animation => {
         const target = (animation.effect as KeyframeEffect | null)?.target;
         if (!(target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container')))) return [];
@@ -83,13 +88,14 @@ export async function waitForTabBar() {
         await browser.waitUntil(async () => {
             polls++;
             last = await describe();
+            if (last.length > 0 && (polls === 1 || polls % 8 === 0)) samples.push(`@${Date.now() - started}ms ${await clock()} :: ${last.join(' | ')}`);
             return last.length === 0;
         }, { timeoutMsg: 'the tab bar kept animating' });
     } catch (e) {
-        throw new Error(`[diag] the tab bar kept animating after ${Date.now() - started}ms, ${polls} polls: ${last.join(' | ')}`);
+        throw new Error(`[diag] call#${call} the tab bar kept animating after ${Date.now() - started}ms, ${polls} polls: ${samples.join(' || ')}`);
     }
     const took = Date.now() - started;
-    if (took > 700) tabBarLog.push(`[diag] settled after ${took}ms, ${polls} polls`);
+    if (took > 700) tabBarLog.push(`[diag] call#${call} settled after ${took}ms, ${polls} polls: ${samples.join(' || ')}`);
 }
 
 // 💡 탭을 골라 "새 창으로 옮기기" 명령으로 팝아웃 창을 엽니다. 팝아웃 창의 핸들을 돌려줍니다. (지금 창은 그대로)
