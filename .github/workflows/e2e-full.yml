@@ -10,7 +10,7 @@ name: E2E full
 #
 # 💡 A run started from e2e.yml (workflow_dispatch, for new commits while auto-merge is on) isn't linked to the pull
 # request, so GitHub doesn't count its checks for the merge. That run also marks its result on the commit as a
-# status with the same name, which does count (the release workflow does the same).
+# status with the same name, which does count (the release workflow does the same, see release.yml).
 on:
     pull_request:
         types: [auto_merge_enabled]
