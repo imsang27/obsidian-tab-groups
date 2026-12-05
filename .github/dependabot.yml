@@ -1,5 +1,5 @@
 # ⬆️ Dependabot: opens pull requests to update dependencies, once a month, grouped so there are only a few.
-# Each pull request runs the required checks (build, e2e) like any other. Security updates (when turned on in
+# Each pull request runs the same checks as any other; turn on auto-merge to run the full E2E suite and merge. Security updates (when turned on in
 # the repository settings) come as soon as GitHub knows about a vulnerability, separately from this schedule.
 version: 2
 updates:

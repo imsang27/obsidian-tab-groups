@@ -8,7 +8,7 @@ name: Release Obsidian plugin
 #   with notes generated from the merged PRs. If a check fails, main and the releases stay as they were.
 # - Push a tag yourself (after bumping the version in a PR): builds and creates a draft release.
 #
-# 💡 main requires the "build", "e2e (latest)" and "e2e (earliest)" checks, even for direct pushes.
+# 💡 main requires the "build", "e2e full (latest)" and "e2e full (earliest)" checks, even for direct pushes.
 # The version commit is checked here, so this workflow marks those checks as passed on that commit
 # before pushing it to main. No bypass or deploy key is needed.
 on:
@@ -147,21 +147,45 @@ jobs:
                   node-version: 24
                   cache: 'npm'
 
-            # 💡 Same names as the required checks. They ran in this workflow (jobs build and e2e above).
+            # 💡 Same names as the required checks (e2e-full.yml). They ran in this workflow (jobs build and e2e above).
             - name: Mark the checks as passed on the version commit
               run: |
                   run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-                  for check in "build" "e2e (latest)" "e2e (earliest)"; do
+                  for check in "build" "e2e full (latest)" "e2e full (earliest)"; do
                     gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
                       -f state=success -f context="$check" -f target_url="$run_url" \
                       -f description="Passed in the release workflow" >/dev/null
                   done
 
+            # 💡 GitHub takes a moment to see new statuses. Pushing right away was refused for "expected" checks
+            # (1.19.0, and twice for 1.20.0), so wait until all three show as passed on the commit.
+            - name: Wait until the checks show as passed
+              run: |
+                  for attempt in $(seq 1 30); do
+                    passed=$(gh api "repos/${{ github.repository }}/commits/$SHA/status" \
+                      --jq '[.statuses[] | select(.state == "success") | .context] | map(select(. == "build" or . == "e2e full (latest)" or . == "e2e full (earliest)")) | unique | length')
+                    if [ "$passed" = "3" ]; then echo "All three checks show as passed"; exit 0; fi
+                    sleep 2
+                  done
+                  echo "The checks didn't show as passed in time" >&2
+                  exit 1
+
             # 💡 Fast-forward only: if main moved while the checks ran, this fails and nothing is released.
-            - name: Put the version commit on main and tag it
+            # The rules can still lag a little behind the statuses, so try a few times. Tag only once main has the commit,
+            # so a refused push leaves no tag behind.
+            - name: Put the version commit on main
+              run: |
+                  for attempt in 1 2 3 4 5; do
+                    if git push origin "$SHA:refs/heads/main"; then exit 0; fi
+                    echo "Push refused (attempt $attempt), trying again in 10 seconds"
+                    sleep 10
+                  done
+                  exit 1
+
+            - name: Tag the version commit
               run: |
                   git tag "$VERSION" "$SHA"
-                  git push origin "$SHA:refs/heads/main" "refs/tags/$VERSION"
+                  git push origin "refs/tags/$VERSION"
 
             - name: Build plugin
               run: |
