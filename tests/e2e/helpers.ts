@@ -28,6 +28,7 @@ let mainWindow: string | null = null;
 export async function resetWorkspace(notes: string[] = NOTES, settings: Record<string, unknown> = {}) {
     mainWindow ??= await browser.getWindowHandle();
     await browser.switchToWindow(mainWindow);
+    await waitForFirstFrame();
     while (await $('.modal-container').isExisting()) {
         await browser.keys(Key.Escape);
         await browser.pause(100);
@@ -46,8 +47,9 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
         // 💡 지난 테스트에서 닫은 탭이 닫은 탭 다시 열기로 열리지 않게
         (workspace as unknown as { undoHistory: unknown[] }).undoHistory.length = 0;
         plugin.reopen.clear();
-        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, openInGroup: false, suggestGroupName: false, tabMenuSubmenu: false, groupSets: [] }, settings);
+        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, openInGroup: false, goToGroupedTab: false, suggestGroupName: false, tabMenuSubmenu: false, groupList: 'off', groupSets: [], trash: [] }, settings);
         plugin.applyGroupStyle();
+        await (plugin as unknown as { groupList: { apply(): Promise<void> } }).groupList.apply(); // 💡 그룹 목록(리본 버튼·사이드바 패널)도 설정대로
         await plugin.saveSettings();
         for (const [i, name] of notes.entries()) {
             const file = app.vault.getFileByPath(`${name}.md`);
@@ -66,10 +68,31 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
 // 💡 탭 바의 애니메이션이 끝날 때까지 기다립니다. 옵시디언 1.15부터 탭을 열고 닫으면 탭 너비가 0.2초쯤 늘고 줄어,
 // 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
 export async function waitForTabBar() {
-    await browser.waitUntil(() => browser.execute(() => !document.getAnimations().some(animation => {
-        const target = (animation.effect as KeyframeEffect | null)?.target;
-        return target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container'));
-    })), { timeoutMsg: 'the tab bar kept animating' });
+    let running: string[] = [];
+    const stopped = browser.waitUntil(async () => {
+        running = await browser.execute(() => document.getAnimations().flatMap(animation => {
+            const target = (animation.effect as KeyframeEffect | null)?.target;
+            if (!(target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container')))) return [];
+            return [`${Math.round(Number(animation.currentTime ?? 0))}ms into an animation on .${[...target.classList].join('.')}`];
+        }));
+        return running.length === 0;
+    });
+    // 💡 그래도 안 끝나면 어떤 탭의 애니메이션이 어디까지 갔는지 오류에 적음
+    await stopped.catch(() => { throw new Error(`the tab bar kept animating: ${running.join(', ')}`); });
+}
+
+// 💡 옵시디언이 첫 화면을 그릴 때까지 기다립니다. (켤 때마다 한 번)
+// 느린 CI에서 막 켠 옵시디언은 몇 초(1~5.5초 봤음) 동안 화면을 그리지 않고, 그동안 애니메이션 시계(document.timeline)가 0에 멈춰
+// 0.2초짜리 탭 애니메이션도 끝나지 않습니다. 그래서 첫 테스트의 waitForTabBar가 5초를 넘겨 실패했습니다.
+let firstFrameDrawn = false;
+async function waitForFirstFrame() {
+    if (firstFrameDrawn) return;
+    await browser.waitUntil(() => browser.execute(() => Number(document.timeline.currentTime ?? 0) > 0), {
+        timeout: 30000,
+        interval: 50,
+        timeoutMsg: 'Obsidian never drew its first frame',
+    });
+    firstFrameDrawn = true;
 }
 
 // 💡 탭을 골라 "새 창으로 옮기기" 명령으로 팝아웃 창을 엽니다. 팝아웃 창의 핸들을 돌려줍니다. (지금 창은 그대로)
