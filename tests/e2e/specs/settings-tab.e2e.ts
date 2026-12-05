@@ -44,11 +44,15 @@ async function inMainWindow<T>(check: () => Promise<T>): Promise<T> {
     }
 }
 
-// 💡 이름(앞부분)이 name인 설정 줄 (그룹 줄은 이름 앞에 색 견본이 붙음)
+// 💡 이름이 name인 설정 줄 (그룹 줄은 이름 앞에 색 견본이 붙지만 글자가 없어 이름만 비교됨)
+// 이름 전체로 맞춤: 앞부분으로 맞추면 "Empty"가 "Empty trash" 줄도 찾음 (WebdriverIO 10은 둘 이상 찾으면 오류)
 // 클래스는 낱말 단위로 맞춤: 1.14는 줄들을 감싸는 요소의 클래스에도 "setting-item"이 들어 있음
+// 💡 드롭다운: 옵시디언 1.15는 너비를 재려고 숨은 select(.is-measuring)를 하나 더 둠
+const DROPDOWN = 'select:not(.is-measuring)';
+
 function settingItem(name: string) {
     const hasClass = (cls: string) => `contains(concat(" ", normalize-space(@class), " "), " ${cls} ")`;
-    return $(`//div[${hasClass('mod-settings')}]//div[${hasClass('setting-item')}][.//div[${hasClass('setting-item-name')}][starts-with(normalize-space(), "${name}")]]`);
+    return $(`//div[${hasClass('mod-settings')}]//div[${hasClass('setting-item')}][.//div[${hasClass('setting-item-name')}][normalize-space() = "${name}"]]`);
 }
 
 function noGroupsText() {
@@ -80,11 +84,11 @@ describe('settings tab', function () {
         await resetWorkspace(['Alpha', 'Beta']);
         await openSettings();
 
-        await settingItem('Group style').$('select').selectByAttribute('value', 'classic');
+        await settingItem('Group style').$(DROPDOWN).selectByAttribute('value', 'classic');
         await inMainWindow(() => expect($('body')).toHaveElementClass('tab-groups-style-classic'));
         expect(await savedSetting('groupStyle')).toBe('classic');
 
-        await settingItem('Group style').$('select').selectByAttribute('value', 'underline');
+        await settingItem('Group style').$(DROPDOWN).selectByAttribute('value', 'underline');
         await inMainWindow(() => expect($('body')).not.toHaveElementClass('tab-groups-style-classic'));
         expect(await savedSetting('groupStyle')).toBe('underline');
     });
@@ -94,11 +98,11 @@ describe('settings tab', function () {
         await createGroup('Alpha', 'Work');
         await openSettings();
 
-        await settingItem('Tab count on group labels').$('select').selectByAttribute('value', 'all');
+        await settingItem('Tab count on group labels').$(DROPDOWN).selectByAttribute('value', 'all');
         expect(await savedSetting('labelTabCount')).toBe('all');
         await inMainWindow(() => expect(label('Work').$('.tab-group-label-count')).toHaveText('1'));
 
-        await settingItem('Tab count on group labels').$('select').selectByAttribute('value', 'off');
+        await settingItem('Tab count on group labels').$(DROPDOWN).selectByAttribute('value', 'off');
         await inMainWindow(() => expect(label('Work').$('.tab-group-label-count')).not.toBeExisting());
     });
 
@@ -129,11 +133,11 @@ describe('settings tab', function () {
     it('changes its own text when the language changes', async function () {
         await resetWorkspace(['Alpha', 'Beta']);
         await openSettings();
-        await settingItem('Language').$('select').selectByAttribute('value', 'ko');
+        await settingItem('Language').$(DROPDOWN).selectByAttribute('value', 'ko');
         expect(await savedSetting('language')).toBe('ko');
         await settingItem('그룹 표시 모양').waitForDisplayed({ timeoutMsg: 'the settings were not shown in Korean' });
 
-        await settingItem('언어').$('select').selectByAttribute('value', 'auto');
+        await settingItem('언어').$(DROPDOWN).selectByAttribute('value', 'auto');
         await settingItem('Language').waitForDisplayed({ timeoutMsg: 'the settings were not shown in English again' });
     });
 
