@@ -8,7 +8,7 @@ name: Release Obsidian plugin
 #   with notes generated from the merged PRs. If a check fails, main and the releases stay as they were.
 # - Push a tag yourself (after bumping the version in a PR): builds and creates a draft release.
 #
-# 💡 main requires the "build", "e2e (latest)" and "e2e (earliest)" checks, even for direct pushes.
+# 💡 main requires the "build", "e2e full (latest)" and "e2e full (earliest)" checks, even for direct pushes.
 # The version commit is checked here, so this workflow marks those checks as passed on that commit
 # before pushing it to main. No bypass or deploy key is needed.
 on:
@@ -147,11 +147,11 @@ jobs:
                   node-version: 24
                   cache: 'npm'
 
-            # 💡 Same names as the required checks. They ran in this workflow (jobs build and e2e above).
+            # 💡 Same names as the required checks (e2e-full.yml). They ran in this workflow (jobs build and e2e above).
             - name: Mark the checks as passed on the version commit
               run: |
                   run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-                  for check in "build" "e2e (latest)" "e2e (earliest)"; do
+                  for check in "build" "e2e full (latest)" "e2e full (earliest)"; do
                     gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
                       -f state=success -f context="$check" -f target_url="$run_url" \
                       -f description="Passed in the release workflow" >/dev/null
@@ -163,7 +163,7 @@ jobs:
               run: |
                   for attempt in $(seq 1 30); do
                     passed=$(gh api "repos/${{ github.repository }}/commits/$SHA/status" \
-                      --jq '[.statuses[] | select(.state == "success") | .context] | map(select(. == "build" or . == "e2e (latest)" or . == "e2e (earliest)")) | unique | length')
+                      --jq '[.statuses[] | select(.state == "success") | .context] | map(select(. == "build" or . == "e2e full (latest)" or . == "e2e full (earliest)")) | unique | length')
                     if [ "$passed" = "3" ]; then echo "All three checks show as passed"; exit 0; fi
                     sleep 2
                   done

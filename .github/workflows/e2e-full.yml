@@ -1,0 +1,61 @@
+name: E2E full
+
+# 🖱️ The whole E2E suite (tests/e2e) on the latest Obsidian and the oldest supported one, before a pull request merges.
+# "e2e full (latest)" and "e2e full (earliest)" are required checks. They run when auto-merge is turned on for a
+# pull request ("Merge when ready"), and again for new commits pushed while it's on (started from e2e.yml).
+# Pull requests that change no plugin code, E2E tests or their setup pass right away (scripts/e2e-select.mjs).
+#
+# 💡 No job here is ever skipped by a condition: a skipped required check counts as passed. The workflow only
+# starts when the full suite should run, so until then the required checks stay expected and block the merge.
+on:
+    pull_request:
+        types: [auto_merge_enabled]
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    e2e:
+        strategy:
+            fail-fast: false
+            matrix:
+                obsidian: [latest, earliest]
+        name: e2e full (${{ matrix.obsidian }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            OBSIDIAN_CACHE: ${{ github.workspace }}/.obsidian-cache
+            OBSIDIAN_VERSION: ${{ matrix.obsidian }}
+        steps:
+            # 💡 On a pull request this is the pull request merged into the current main
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Check for relevant changes
+              id: changes
+              run: |
+                  if [ "${{ github.event_name }}" = "pull_request" ]; then base="${{ github.event.pull_request.base.sha }}"; else base=$(git merge-base origin/main HEAD); fi
+                  specs=$(node scripts/e2e-select.mjs $(git diff --name-only "$base" HEAD))
+                  if [ -n "$specs" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "Nothing to test"; echo "code=false" >> "$GITHUB_OUTPUT"; fi
+            - uses: actions/setup-node@v7
+              if: steps.changes.outputs.code == 'true'
+              with:
+                  node-version: 24
+                  cache: 'npm'
+            - if: steps.changes.outputs.code == 'true'
+              run: npm ci
+            - uses: actions/cache@v6
+              if: steps.changes.outputs.code == 'true'
+              with:
+                  path: .obsidian-cache
+                  key: obsidian-${{ runner.os }}-${{ matrix.obsidian }}-${{ github.run_id }}
+                  restore-keys: obsidian-${{ runner.os }}-${{ matrix.obsidian }}-
+            - if: steps.changes.outputs.code == 'true'
+              run: npx tsc -noEmit -p tests/e2e
+            - if: steps.changes.outputs.code == 'true'
+              run: xvfb-run --auto-servernum npm run test:e2e

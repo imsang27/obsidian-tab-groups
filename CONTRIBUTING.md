@@ -90,11 +90,13 @@ Pull requests are squash-merged, and the title becomes the commit message. Use t
 English or Korean is fine. If you're not sure, the maintainer will adjust the title when merging.
 
 ## 🔖 Releasing (maintainer)
-`main` requires the **build**, **e2e (latest)** and **e2e (earliest)** checks, so a pull request can't be merged until they pass, and nothing reaches `main` without them.
+`main` requires the **build**, **e2e full (latest)** and **e2e full (earliest)** checks, so a pull request can't be merged until they pass, and nothing reaches `main` without them.
+
+On a pull request, **e2e quick** runs only the E2E specs that the changed files touch ([scripts/e2e-select.mjs](./scripts/e2e-select.mjs)), as early feedback. The full suite, **e2e full**, starts when you turn on auto-merge (**Enable auto-merge**), and again for new commits pushed while it's on. So merge with auto-merge: the pull request merges once the full suite passes. For a pull request from a fork, turn auto-merge off and on again after new commits. When you add a source file, add it to the table in `scripts/e2e-select.mjs` (a unit test lists the ones missing).
 
 Merge pull requests without changing the version, and release only when there's something users should get.
 
-[Dependabot](./.github/dependabot.yml) opens a few grouped pull requests each month to update the npm packages and GitHub Actions. They run the same required checks. Merge them when the checks pass. A major update gets its own pull request, so read its changes first.
+[Dependabot](./.github/dependabot.yml) opens a few grouped pull requests each month to update the npm packages and GitHub Actions. They run the same checks. Turn on auto-merge to run the full suite and merge when it passes. A major update gets its own pull request, so read its changes first.
 
 1. On GitHub, go to **Actions → Release Obsidian plugin → Run workflow** and enter the new version (e.g. `1.3.7`).
 2. The workflow makes the version commit on a temporary branch and runs the same checks as pull requests on it (build, lint, unit tests, and E2E on the latest and the oldest supported Obsidian), which takes a few minutes. Only if they all pass does it put the commit on `main`, tag it, build, and publish the release as Latest. If a check fails, nothing changes. The release notes list the pull requests merged since the last release.
