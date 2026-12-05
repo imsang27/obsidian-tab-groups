@@ -157,11 +157,35 @@ jobs:
                       -f description="Passed in the release workflow" >/dev/null
                   done
 
+            # 💡 GitHub takes a moment to see new statuses. Pushing right away was refused for "expected" checks
+            # (1.19.0, and twice for 1.20.0), so wait until all three show as passed on the commit.
+            - name: Wait until the checks show as passed
+              run: |
+                  for attempt in $(seq 1 30); do
+                    passed=$(gh api "repos/${{ github.repository }}/commits/$SHA/status" \
+                      --jq '[.statuses[] | select(.state == "success") | .context] | map(select(. == "build" or . == "e2e (latest)" or . == "e2e (earliest)")) | unique | length')
+                    if [ "$passed" = "3" ]; then echo "All three checks show as passed"; exit 0; fi
+                    sleep 2
+                  done
+                  echo "The checks didn't show as passed in time" >&2
+                  exit 1
+
             # 💡 Fast-forward only: if main moved while the checks ran, this fails and nothing is released.
-            - name: Put the version commit on main and tag it
+            # The rules can still lag a little behind the statuses, so try a few times. Tag only once main has the commit,
+            # so a refused push leaves no tag behind.
+            - name: Put the version commit on main
+              run: |
+                  for attempt in 1 2 3 4 5; do
+                    if git push origin "$SHA:refs/heads/main"; then exit 0; fi
+                    echo "Push refused (attempt $attempt), trying again in 10 seconds"
+                    sleep 10
+                  done
+                  exit 1
+
+            - name: Tag the version commit
               run: |
                   git tag "$VERSION" "$SHA"
-                  git push origin "$SHA:refs/heads/main" "refs/tags/$VERSION"
+                  git push origin "refs/tags/$VERSION"
 
             - name: Build plugin
               run: |
