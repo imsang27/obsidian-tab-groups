@@ -46,10 +46,23 @@ export function registerTabMenu(plugin: TabGroupsPlugin) {
     plugin.register(() => { proto.showAtMouseEvent = showAtMouseEvent; });
 }
 
+// 💡 설정에 따라 메뉴에 바로 넣거나, "탭 그룹 ▸" 하위 메뉴 하나에 묶어 넣습니다. (그룹이 많으면 메뉴가 길어져서, #115)
 function addGroupItems(plugin: TabGroupsPlugin, menu: Menu, targetLeaf: WorkspaceLeaf) {
-    const currentGroupId = plugin.leafGroupMap.get(targetLeaf);
-
     menu.addSeparator();
+    if (!plugin.settings.tabMenuSubmenu) {
+        fillGroupItems(plugin, menu, targetLeaf);
+        return;
+    }
+    menu.addItem((item) => {
+        item.setTitle(t('menu.tabGroup')).setIcon('layers');
+        // 💡 옵시디언 비공개 API: 하위 메뉴 (Vertical Tabs 등도 씀)
+        const submenu = (item as unknown as { setSubmenu(): Menu }).setSubmenu();
+        fillGroupItems(plugin, submenu, targetLeaf);
+    });
+}
+
+function fillGroupItems(plugin: TabGroupsPlugin, menu: Menu, targetLeaf: WorkspaceLeaf) {
+    const currentGroupId = plugin.leafGroupMap.get(targetLeaf);
 
     if (currentGroupId) {
         menu.addItem((item) => {

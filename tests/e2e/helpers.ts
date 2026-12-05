@@ -28,6 +28,7 @@ let mainWindow: string | null = null;
 export async function resetWorkspace(notes: string[] = NOTES, settings: Record<string, unknown> = {}) {
     mainWindow ??= await browser.getWindowHandle();
     await browser.switchToWindow(mainWindow);
+    await waitForFirstFrame();
     while (await $('.modal-container').isExisting()) {
         await browser.keys(Key.Escape);
         await browser.pause(100);
@@ -46,8 +47,9 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
         // 💡 지난 테스트에서 닫은 탭이 닫은 탭 다시 열기로 열리지 않게
         (workspace as unknown as { undoHistory: unknown[] }).undoHistory.length = 0;
         plugin.reopen.clear();
-        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, suggestGroupName: false, groupSets: [] }, settings);
+        Object.assign(plugin.settings, { groupStyle: 'underline', labelTabCount: 'off', removeEmptyGroups: false, lockGroupedTabs: false, openInGroup: false, goToGroupedTab: false, suggestGroupName: false, tabMenuSubmenu: false, groupList: 'off', groupSets: [], trash: [] }, settings);
         plugin.applyGroupStyle();
+        await (plugin as unknown as { groupList: { apply(): Promise<void> } }).groupList.apply(); // 💡 그룹 목록(리본 버튼·사이드바 패널)도 설정대로
         await plugin.saveSettings();
         for (const [i, name] of notes.entries()) {
             const file = app.vault.getFileByPath(`${name}.md`);
@@ -60,6 +62,37 @@ export async function resetWorkspace(notes: string[] = NOTES, settings: Record<s
     await browser.waitUntil(async () => (await tabs()).map(tab => tab.title).join() === titles.join(), {
         timeoutMsg: `tabs didn't open: ${notes.join(', ')}`,
     });
+    await waitForTabBar();
+}
+
+// 💡 탭 바의 애니메이션이 끝날 때까지 기다립니다. 옵시디언 1.15부터 탭을 열고 닫으면 탭 너비가 0.2초쯤 늘고 줄어,
+// 그 사이에 잰 탭 가운데를 누르면 클릭할 때는 옆으로 밀린 탭의 닫기 버튼을 눌러 탭이 닫힙니다. (끌기 위치도 어긋남)
+export async function waitForTabBar() {
+    let running: string[] = [];
+    const stopped = browser.waitUntil(async () => {
+        running = await browser.execute(() => document.getAnimations().flatMap(animation => {
+            const target = (animation.effect as KeyframeEffect | null)?.target;
+            if (!(target instanceof Element && (target.matches('.workspace-tab-header, .tab-group-label') || !!target.closest('.workspace-tab-header-container')))) return [];
+            return [`${Math.round(Number(animation.currentTime ?? 0))}ms into an animation on .${[...target.classList].join('.')}`];
+        }));
+        return running.length === 0;
+    });
+    // 💡 그래도 안 끝나면 어떤 탭의 애니메이션이 어디까지 갔는지 오류에 적음
+    await stopped.catch(() => { throw new Error(`the tab bar kept animating: ${running.join(', ')}`); });
+}
+
+// 💡 옵시디언이 첫 화면을 그릴 때까지 기다립니다. (켤 때마다 한 번)
+// 느린 CI에서 막 켠 옵시디언은 몇 초(1~5.5초 봤음) 동안 화면을 그리지 않고, 그동안 애니메이션 시계(document.timeline)가 0에 멈춰
+// 0.2초짜리 탭 애니메이션도 끝나지 않습니다. 그래서 첫 테스트의 waitForTabBar가 5초를 넘겨 실패했습니다.
+let firstFrameDrawn = false;
+async function waitForFirstFrame() {
+    if (firstFrameDrawn) return;
+    await browser.waitUntil(() => browser.execute(() => Number(document.timeline.currentTime ?? 0) > 0), {
+        timeout: 30000,
+        interval: 50,
+        timeoutMsg: 'Obsidian never drew its first frame',
+    });
+    firstFrameDrawn = true;
 }
 
 // 💡 탭을 골라 "새 창으로 옮기기" 명령으로 팝아웃 창을 엽니다. 팝아웃 창의 핸들을 돌려줍니다. (지금 창은 그대로)
@@ -113,6 +146,7 @@ export function tabHeader(title: string) {
 
 // 💡 탭을 눌러 고르고, 정말 골라질 때까지 기다립니다. (CI처럼 느리면 클릭이 늦게 반영돼, 바로 실행한 명령이 앞의 탭에 적용됨)
 export async function selectTab(title: string) {
+    await waitForTabBar();
     await tabHeader(title).click();
     await browser.waitUntil(async () => (await tab(title)).active, { timeoutMsg: `${title} was not selected` });
 }
@@ -176,6 +210,7 @@ type WdioElement = ReturnType<typeof $>;
 // 끌기 시작하면 끄는 탭이 숨고 자리 표시가 생겨 다른 탭 자리가 바뀝니다. 놓을 지점은 그 뒤에,
 // 플러그인이 자리를 정할 때와 같은 기준(자리 표시를 뺀 배치, tab-drag.ts의 is-measuring)으로 잽니다.
 export async function dragTo(source: WdioElement, target: WdioElement, at: number) {
+    await waitForTabBar();
     await browser.execute(async (sourceEl: HTMLElement, targetEl: HTMLElement, at: number) => {
         const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms));
         const dataTransfer = new DataTransfer();
@@ -211,6 +246,7 @@ export async function dragTo(source: WdioElement, target: WdioElement, at: numbe
 
 // 💡 끄는 도중의 화면을 보려고, 끌기를 시작·이동·끝내기로 나눠 보냅니다. (드롭하지 않고 끝내면 아무 데도 옮기지 않음)
 export async function startDrag(source: WdioElement) {
+    await waitForTabBar();
     await browser.execute((sourceEl: HTMLElement) => {
         const r = sourceEl.getBoundingClientRect();
         const init = { bubbles: true, cancelable: true, composed: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, dataTransfer: new DataTransfer() };
@@ -272,6 +308,7 @@ export async function openInSplit(name: string) {
 // 창마다 문서가 달라서, 끌기 시작(dragstart)과 끝(dragend)은 출발 창에서, 지나가기(dragover)와 놓기(drop)는 도착 창에서 보냅니다.
 export async function dragToWindow(source: string, targetWindow: string, target: string, at: number) {
     const sourceWindow = await browser.getWindowHandle();
+    await waitForTabBar();
     await browser.execute((source: string) => {
         const el = document.querySelector(source);
         if (!el) throw new Error(`No ${source}`);

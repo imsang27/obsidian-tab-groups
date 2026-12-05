@@ -197,6 +197,38 @@ describe('settings tab', function () {
         }));
     });
 
+    // 💡 숨긴 그룹은 열린 탭이 없어도 기억한 탭을 잃으므로 확인 뒤 지움, 아무것도 없는 그룹은 바로 지움 (#113)
+    it('asks before deleting a hidden group, and deletes an empty group right away', async function () {
+        await resetWorkspace(['Alpha', 'Beta']);
+        await createGroup('Alpha', 'Work');
+        await label('Work').click({ button: 'right' });
+        await $('.modal').$('button=Hide group').click();
+        await browser.waitUntil(async () => (await tabs()).map(info => info.title).join() === 'Beta', { timeoutMsg: 'the group tabs stayed open' });
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { groups: Map<string, unknown>; saveSettings(): Promise<void> };
+            plugin.groups.set('group-empty', { name: 'Empty', color: '#e03131', leafIds: new Set(), isCollapsed: false, tabs: [] });
+            await plugin.saveSettings();
+        });
+        await openSettings();
+        // 💡 확인 창은 설정 위에 뜨는 마지막 모달 (누를 때마다 다시 찾음)
+        const confirm = () => $('(//div[contains(@class, "modal-container")])[last()]');
+
+        await settingItem('Work').$('button=Delete group').click();
+        await confirm().$('button=Cancel').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting the hidden group' });
+        await expect(confirm().$('p')).toHaveText(expect.stringContaining('remembers'));
+        await confirm().$('button=Cancel').click();
+        await browser.pause(300);
+        expect(await groupCount()).toBe(2);
+
+        await settingItem('Work').$('button=Delete group').click();
+        await confirm().$('button=Delete').waitForDisplayed();
+        await confirm().$('button=Delete').click();
+        await browser.waitUntil(async () => (await groupCount()) === 1, { timeoutMsg: 'the hidden group was not deleted' });
+
+        await settingItem('Empty').$('button=Delete group').click();
+        await browser.waitUntil(async () => (await groupCount()) === 0, { timeoutMsg: 'the empty group was not deleted right away' });
+    });
+
     // 💡 그룹 세트: 맨 위 "새 세트" 줄에서 창 없이 바로 저장하고, 세트마다 열거나 지움
     const setNames = async () => (await savedSetting('groupSets') as { name: string }[]).map(set => set.name);
 
@@ -248,9 +280,71 @@ describe('settings tab', function () {
         });
 
         await settingItem('Trip').$('button=Delete set').click();
+        // 💡 지우기 전에 확인 창 (#113)
+        const confirm = $('(//div[contains(@class, "modal-container")])[last()]');
+        await confirm.$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting the set' });
+        await confirm.$('button=Delete').click();
         await browser.waitUntil(async () => (await setNames()).length === 0, { timeoutMsg: 'the set was not deleted' });
         await expect($('//div[contains(@class, "mod-settings")]//*[contains(text(), "No saved sets yet.")]')).toBeDisplayed();
         // 열린 탭은 그대로
         expect(await groupCount()).toBe(1);
+    });
+
+    // 💡 휴지통 (#113): 지운 그룹을 되살리거나 완전히 지움
+    it('restores a deleted group from the trash, and deletes the rest permanently', async function () {
+        await resetWorkspace(['Alpha', 'Beta', 'Gamma']);
+        await createGroup('Alpha', 'Work');
+        await createGroup('Beta', 'Play');
+        await createGroup('Gamma', 'Old');
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { groups: Map<string, unknown>; deleteGroup(id: string): Promise<void> };
+            for (const id of [...plugin.groups.keys()]) await plugin.deleteGroup(id);
+        });
+        await openSettings();
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText(expect.stringContaining('1 tab · deleted'));
+
+        await settingItem('Work').$('button=Restore').click();
+        await inMainWindow(() => waitForMembers('Work', ['Alpha']));
+        // 💡 되살린 Work는 이제 그룹 목록에 있으니, 휴지통에 남았는지는 저장된 값으로 봄
+        await browser.waitUntil(async () => !((await savedSetting('trash')) as { name: string }[]).some(entry => entry.name === 'Work'), { timeoutMsg: 'Work stayed in the trash' });
+
+        // 💡 완전히 삭제와 휴지통 비우기는 되돌릴 수 없어서 확인
+        const confirm = () => $('(//div[contains(@class, "modal-container")])[last()]');
+        await settingItem('Play').$('button=Delete permanently').click();
+        await confirm().$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before deleting permanently' });
+        await confirm().$('button=Delete').click();
+        await browser.waitUntil(async () => !((await savedSetting('trash')) as { name: string }[]).some(entry => entry.name === 'Play'), { timeoutMsg: 'Play stayed in the trash' });
+
+        await settingItem('Empty trash').$('button=Empty trash').click();
+        await confirm().$('button=Delete').waitForDisplayed({ timeoutMsg: 'no confirmation before emptying the trash' });
+        await confirm().$('button=Delete').click();
+        await $('//div[contains(@class, "mod-settings")]//*[contains(text(), "The trash is empty.")]').waitForDisplayed({ timeoutMsg: 'the trash was not emptied' });
+        expect(await savedSetting('trash')).toEqual([]);
+    });
+
+    // 💡 그룹 목록 자리: 세 칸짜리 스위치 (리본 버튼 | 끄기 | 사이드바 패널) (#109)
+    it('chooses where the group list goes with a three-way switch', async function () {
+        await resetWorkspace(['Alpha', 'Beta']);
+        await createGroup('Alpha', 'Work');
+        await openSettings();
+        const option = (text: string) => settingItem('Group list').$(`button=${text}`);
+        await expect(option('Off')).toHaveElementClass('is-active');
+
+        await option('Ribbon button').click();
+        await expect(option('Ribbon button')).toHaveElementClass('is-active');
+        await expect(option('Off')).not.toHaveElementClass('is-active');
+        expect(await savedSetting('groupList')).toBe('ribbon');
+        await inMainWindow(() => expect($('.tab-group-list-ribbon')).toBeDisplayed());
+
+        await option('Sidebar panel').click();
+        expect(await savedSetting('groupList')).toBe('panel');
+        await inMainWindow(async () => {
+            await expect($('.tab-group-list-ribbon')).not.toBeDisplayed();
+            await $('.tab-group-list-item').waitForExist({ timeoutMsg: 'no group list panel' });
+        });
+
+        await option('Off').click();
+        expect(await savedSetting('groupList')).toBe('off');
+        await inMainWindow(() => browser.waitUntil(async () => !(await $('.tab-group-list-item').isExisting()), { timeoutMsg: 'the panel stayed open' }));
     });
 });

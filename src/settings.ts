@@ -2,6 +2,8 @@ import type { LanguageSetting } from './i18n';
 import type { GroupStyle } from './group-style';
 import type { SavedTab } from './saved-tabs';
 import type { GroupSet } from './group-sets';
+import type { TrashedGroup } from './group-trash-rules';
+import type { GroupListMode } from './group-list';
 
 // ✨ 플러그인이 data.json에 저장할 데이터의 형태를 정의
 export interface SavedGroupData {
@@ -30,10 +32,20 @@ export interface TabGroupsSettings {
 	removeEmptyGroups: boolean;
 	// 💡 그룹 탭에서 연 노트가 그 탭을 바꾸지 않고 새 탭에 열리게 할지 (탭을 고정하지는 않음)
 	lockGroupedTabs: boolean;
+	// 💡 그룹 탭을 보고 있을 때 연 새 탭을 그 그룹에 넣을지 (#111)
+	openInGroup: boolean;
+	// 💡 탐색기에서 누른 노트가 이미 그룹 탭에 열려 있으면 그 탭으로 갈지 (잠금이 켜져 있으면 늘 감, #110)
+	goToGroupedTab: boolean;
 	// 💡 새 그룹 창에 탭 노트의 폴더 이름과 그 이름에서 정한 색을 미리 채울지
 	suggestGroupName: boolean;
+	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
+	tabMenuSubmenu: boolean;
+	// 💡 그룹 목록을 보여 줄 곳 (ribbon: 왼쪽 리본 버튼의 메뉴, off: 안 보임, panel: 사이드바 패널)
+	groupList: GroupListMode;
 	// 💡 이름 붙여 저장해 둔 그룹 구성 (명령으로 저장·열기·삭제)
 	groupSets: GroupSet[];
+	// 💡 휴지통: 지운 그룹 (새것이 앞, 최근 15개·7일까지)
+	trash: TrashedGroup[];
 }
 
 export const DEFAULT_SETTINGS: TabGroupsSettings = {
@@ -43,6 +55,11 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	labelTabCount: 'off',
 	removeEmptyGroups: false,
 	lockGroupedTabs: false,
+	openInGroup: false,
+	goToGroupedTab: false,
 	suggestGroupName: false,
+	tabMenuSubmenu: false,
+	groupList: 'off',
 	groupSets: [],
+	trash: [],
 };

@@ -3,8 +3,9 @@ import type TabGroupsPlugin from './main';
 import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t } from './i18n';
 import { GroupStyle } from './group-style';
 import type { LabelTabCount } from './settings';
+import { GROUP_LIST_MODES, GroupListMode } from './group-list';
 import { confirmDeleteGroup, reopenGroup } from './group-actions';
-import { GroupSet, deleteGroupSet, openGroupSet, saveGroupSet } from './group-sets';
+import { GroupSet, confirmDeleteGroupSet, openGroupSetWithPrompt, saveGroupSet } from './group-sets';
 import { onEnter } from './ui/group-modals';
 
 // ✨ 설정 → 커뮤니티 플러그인 → Tab Groups 화면
@@ -49,9 +50,29 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 control: { type: 'toggle', key: 'lockGroupedTabs' },
             },
             {
+                name: t('settings.openInGroup'),
+                desc: t('settings.openInGroupDesc'),
+                control: { type: 'toggle', key: 'openInGroup' },
+            },
+            {
+                name: t('settings.goToGroupedTab'),
+                desc: t('settings.goToGroupedTabDesc'),
+                control: { type: 'toggle', key: 'goToGroupedTab' },
+            },
+            {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
+            },
+            {
+                name: t('settings.tabMenuSubmenu'),
+                desc: t('settings.tabMenuSubmenuDesc'),
+                control: { type: 'toggle', key: 'tabMenuSubmenu' },
+            },
+            {
+                name: t('settings.groupList'),
+                desc: t('settings.groupListDesc'),
+                render: (setting: Setting) => this.renderGroupListSwitch(setting),
             },
             {
                 type: 'list',
@@ -86,6 +107,23 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                     render: (setting: Setting) => this.addSetButtons(setting, set),
                 })),
             },
+            {
+                type: 'list',
+                heading: t('settings.trash'),
+                emptyState: t('settings.trashEmpty'),
+                items: [
+                    ...this.plugin.trash.entries.map(entry => ({
+                        name: entry.name || t('group.unnamed'),
+                        desc: this.plugin.trash.summary(entry),
+                        render: (setting: Setting) => this.addTrashButtons(setting, entry.id, entry.color),
+                    })),
+                    ...this.plugin.trash.entries.length > 0 ? [{
+                        name: t('settings.emptyTrash'),
+                        desc: t('settings.trashDesc'),
+                        render: (setting: Setting) => this.addEmptyTrashButton(setting),
+                    }] : [],
+                ],
+            },
         ];
     }
 
@@ -96,7 +134,10 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         if (key === 'labelTabCount') await this.changeLabelTabCount(value as LabelTabCount);
         if (key === 'removeEmptyGroups') await this.changeRemoveEmptyGroups(value === true);
         if (key === 'lockGroupedTabs') await this.changeLockGroupedTabs(value === true);
+        if (key === 'openInGroup') await this.changeOpenInGroup(value === true);
+        if (key === 'goToGroupedTab') await this.changeGoToGroupedTab(value === true);
         if (key === 'suggestGroupName') await this.changeSuggestGroupName(value === true);
+        if (key === 'tabMenuSubmenu') await this.changeTabMenuSubmenu(value === true);
     }
 
     // 💡 옵시디언 1.13 미만용
@@ -143,14 +184,40 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 .onChange(value => { void this.changeLockGroupedTabs(value); }));
 
         new Setting(containerEl)
+            .setName(t('settings.openInGroup'))
+            .setDesc(t('settings.openInGroupDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.openInGroup)
+                .onChange(value => { void this.changeOpenInGroup(value); }));
+
+        new Setting(containerEl)
+            .setName(t('settings.goToGroupedTab'))
+            .setDesc(t('settings.goToGroupedTabDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.goToGroupedTab)
+                .onChange(value => { void this.changeGoToGroupedTab(value); }));
+
+        new Setting(containerEl)
             .setName(t('settings.suggestGroupName'))
             .setDesc(t('settings.suggestGroupNameDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.suggestGroupName)
                 .onChange(value => { void this.changeSuggestGroupName(value); }));
 
+        new Setting(containerEl)
+            .setName(t('settings.tabMenuSubmenu'))
+            .setDesc(t('settings.tabMenuSubmenuDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.tabMenuSubmenu)
+                .onChange(value => { void this.changeTabMenuSubmenu(value); }));
+
+        this.renderGroupListSwitch(new Setting(containerEl)
+            .setName(t('settings.groupList'))
+            .setDesc(t('settings.groupListDesc')));
+
         this.displayGroups(containerEl);
         this.displayGroupSets(containerEl);
+        this.displayTrash(containerEl);
     }
 
     // 💡 그룹 목록: 열린 탭이 없는 그룹도 여기서 확인하고 지울 수 있습니다.
@@ -229,16 +296,54 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         return t('settings.setSummary', { groups: String(set.groups.length), tabs: String(tabs) });
     }
 
+    // 💡 휴지통: 지운 그룹마다 되살리기·완전히 삭제, 맨 아래에 휴지통 비우기
+    displayTrash(containerEl: HTMLElement) {
+        new Setting(containerEl)
+            .setName(t('settings.trash'))
+            .setDesc(t('settings.trashDesc'))
+            .setHeading();
+        const entries = this.plugin.trash.entries;
+        if (entries.length === 0) {
+            containerEl.createEl('p', { text: t('settings.trashEmpty'), cls: 'setting-item-description' });
+            return;
+        }
+        entries.forEach(entry => this.addTrashButtons(new Setting(containerEl).setName(entry.name || t('group.unnamed')).setDesc(this.plugin.trash.summary(entry)), entry.id, entry.color));
+        this.addEmptyTrashButton(new Setting(containerEl).setName(t('settings.emptyTrash')));
+    }
+
+    addTrashButtons(setting: Setting, id: string, color: string) {
+        this.addSwatch(setting, color);
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.restore'))
+            .setTooltip(t('settings.restoreTip'))
+            .onClick(async () => {
+                await this.plugin.trash.restore(id);
+                this.refresh();
+            }));
+        // 💡 빨간 버튼은 setWarning 대신 클래스로 (setWarning은 지원 중단, setDestructive는 1.13부터라 옛 버전에 없음)
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.deleteForever'))
+            .setClass('mod-warning')
+            .onClick(() => this.plugin.trash.confirmDeleteForever(id, () => this.refresh())));
+    }
+
+    addEmptyTrashButton(setting: Setting) {
+        setting.addButton(btn => btn
+            .setButtonText(t('settings.emptyTrash'))
+            .setClass('mod-warning')
+            .onClick(() => this.plugin.trash.confirmEmpty(() => this.refresh())));
+    }
+
     addSetButtons(setting: Setting, set: GroupSet) {
         setting.addButton(btn => btn
             .setButtonText(t('settings.openSet'))
             .setTooltip(t('settings.openSetTip'))
-            .onClick(() => { void openGroupSet(this.plugin, set); }));
+            .onClick(() => { openGroupSetWithPrompt(this.plugin, set); }));
         setting.addButton(btn => btn
             .setButtonText(t('settings.deleteSet'))
             .setTooltip(t('settings.deleteSetTip'))
             .setWarning()
-            .onClick(() => { void deleteGroupSet(this.plugin, set.name); }));
+            .onClick(() => confirmDeleteGroupSet(this.plugin, set.name)));
     }
 
     languageOptions(): Record<string, string> {
@@ -327,8 +432,53 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         await this.plugin.saveSettings();
     }
 
+    async changeOpenInGroup(enabled: boolean) {
+        this.plugin.settings.openInGroup = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeGoToGroupedTab(enabled: boolean) {
+        this.plugin.settings.goToGroupedTab = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    // 💡 그룹 목록 자리: 켜기·끄기가 아니라 세 가지 중 하나라서, 세 칸짜리 스위치로 고릅니다. (리본 버튼 | 끄기 | 사이드바 패널)
+    renderGroupListSwitch(setting: Setting) {
+        const labels: Record<GroupListMode, string> = {
+            ribbon: t('settings.groupListRibbon'),
+            off: t('settings.groupListOff'),
+            panel: t('settings.groupListPanel'),
+        };
+        const wrap = setting.controlEl.createDiv({ cls: 'tab-group-switch', attr: { role: 'radiogroup', 'aria-label': t('settings.groupList') } });
+        const buttons = GROUP_LIST_MODES.map(mode => {
+            const button = wrap.createEl('button', { cls: 'tab-group-switch-option', text: labels[mode], attr: { role: 'radio', 'data-mode': mode } });
+            button.addEventListener('click', () => {
+                select(mode);
+                void this.changeGroupList(mode);
+            });
+            return button;
+        });
+        const select = (mode: GroupListMode) => buttons.forEach(button => {
+            const on = button.getAttribute('data-mode') === mode;
+            button.toggleClass('is-active', on);
+            button.setAttribute('aria-checked', String(on));
+        });
+        select(this.plugin.settings.groupList);
+    }
+
+    async changeGroupList(mode: GroupListMode) {
+        this.plugin.settings.groupList = mode;
+        await this.plugin.saveSettings();
+        await this.plugin.groupList.apply();
+    }
+
     async changeSuggestGroupName(enabled: boolean) {
         this.plugin.settings.suggestGroupName = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeTabMenuSubmenu(enabled: boolean) {
+        this.plugin.settings.tabMenuSubmenu = enabled;
         await this.plugin.saveSettings();
     }
 
@@ -339,6 +489,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         const shown = JSON.stringify([
             [...this.plugin.groups.entries()].map(([groupId, group]) => [group.name, group.color, this.groupDesc(groupId)]),
             this.plugin.settings.groupSets.map(set => [set.name, this.setDesc(set)]),
+            this.plugin.trash.entries.map(entry => [entry.id, entry.name]),
         ]);
         if (shown === this.shownGroups) return;
         this.shownGroups = shown;
