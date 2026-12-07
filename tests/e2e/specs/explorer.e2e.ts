@@ -93,3 +93,46 @@ describe('going to the grouped tab that already has the note, with the lock off'
         expect(await titles()).toEqual(['Alpha', 'Beta', 'Beta', 'Delta']);
     });
 });
+
+// 💡 파일 탐색기를 팝아웃 창으로 옮겨도 똑같이 그룹 탭으로 감 (탐색기 클릭은 창마다 받아야 함)
+// 시작: 메인 창 [Work] Alpha Beta | Gamma Delta, 그룹 탭 잠금 켜짐, 팝아웃 창에 파일 탐색기를 하나 더 엶
+describe('opening a note from a file explorer in a pop-out window', function () {
+    let main: string;
+
+    beforeEach(async function () {
+        await resetWorkspace(undefined, { lockGroupedTabs: true });
+        main = await browser.getWindowHandle();
+        await createGroup('Alpha', 'Work');
+        await addToGroup('Beta', 'Work');
+    });
+
+    afterEach(async function () {
+        await browser.switchToWindow(main);
+        await browser.executeObsidian(async ({ app }) => {
+            // 💡 팝아웃 창의 탭을 모두 닫아 창을 닫음 (왼쪽 사이드바의 탐색기는 그대로)
+            const leaves: { detach(): void }[] = [];
+            app.workspace.iterateAllLeaves(leaf => { if (leaf.view.containerEl.doc !== document) leaves.push(leaf); });
+            leaves.forEach(leaf => leaf.detach());
+        });
+        await browser.waitUntil(async () => (await browser.getWindowHandles()).length === 1, { timeoutMsg: 'the pop-out window stayed open' });
+    });
+
+    it('goes to the grouped tab that already has the note', async function () {
+        const before = await browser.getWindowHandles();
+        await selectTab('Gamma');
+        await browser.executeObsidian(async ({ app }) => {
+            await app.workspace.openPopoutLeaf().setViewState({ type: 'file-explorer' });
+        });
+        await browser.waitUntil(async () => (await browser.getWindowHandles()).length > before.length, { timeoutMsg: 'no pop-out window' });
+        const popout = (await browser.getWindowHandles()).find(handle => !before.includes(handle))!;
+        await browser.switchToWindow(popout);
+        const item = $('.nav-file-title[data-path="Beta.md"]');
+        await item.waitForDisplayed({ timeoutMsg: 'Beta.md is not in the pop-out file explorer' });
+        await item.click();
+        await browser.pause(500);
+
+        await browser.switchToWindow(main);
+        expect(await titles()).toEqual(['Alpha', 'Beta', 'Gamma', 'Delta']);
+        expect((await tab('Beta')).active).toBe(true);
+    });
+});

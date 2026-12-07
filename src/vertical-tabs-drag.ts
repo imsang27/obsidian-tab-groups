@@ -78,7 +78,7 @@ export class VerticalTabsDrag {
     }
 
     update() {
-        const dragged = document.querySelector<HTMLElement>(`${VIEW_SELECTOR} ${DRAGGED_SELECTOR}`);
+        const dragged = this.plugin.app.workspace.containerEl.doc.querySelector<HTMLElement>(`${VIEW_SELECTOR} ${DRAGGED_SELECTOR}`);
         const view = dragged?.closest<HTMLElement>(VIEW_SELECTOR) ?? null;
         if (!dragged || !view) {
             if (this.rects.size > 0) this.finish();
@@ -89,7 +89,7 @@ export class VerticalTabsDrag {
         const leaf = this.leafById(dragged.getAttribute('data-id'));
         this.slot = leaf ? this.slotAt(leaf, view) : null;
         // 그 플러그인의 강조색 선 대신 빈 줄로 보여 줌 (styles.css)
-        document.body.toggleClass('tab-group-vt-dropping', !!this.slot);
+        this.plugin.mainBody.toggleClass('tab-group-vt-dropping', !!this.slot);
         this.show();
     }
 
@@ -191,7 +191,7 @@ export class VerticalTabsDrag {
     }
 
     rowHeight(): number {
-        const row = document.querySelector(`${VIEW_SELECTOR} ${DRAGGED_SELECTOR} > .tree-item-self`);
+        const row = this.plugin.app.workspace.containerEl.doc.querySelector(`${VIEW_SELECTOR} ${DRAGGED_SELECTOR} > .tree-item-self`);
         return row?.getBoundingClientRect().height || 28;
     }
 
@@ -238,6 +238,6 @@ export class VerticalTabsDrag {
         this.placeholderEl.remove();
         this.rects.clear();
         this.slot = null;
-        document.body.removeClass('tab-group-vt-dropping');
+        this.plugin.mainBody.removeClass('tab-group-vt-dropping');
     }
 }

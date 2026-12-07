@@ -1,5 +1,5 @@
 import { $, browser, expect } from '@wdio/globals';
-import { addToGroup, clickButton, createGroup, dragTo, dragToWindow, label, members, moveToNewWindow, openNextTo, resetWorkspace, runCommand, tabHeader, titles, selectTab } from '../helpers';
+import { addToGroup, cancelDrag, clickButton, createGroup, dragOver, dragTo, dragToWindow, label, members, moveToNewWindow, openNextTo, resetWorkspace, runCommand, startDrag, tabHeader, titles, selectTab } from '../helpers';
 
 // 💡 팝아웃 창(옵시디언의 "새 창으로 옮기기"로 연 별도 창)에서도 그룹이 똑같이 동작하는지
 // 시작: 메인 창 [Work] Alpha Beta | Gamma Delta
@@ -71,6 +71,27 @@ describe('pop-out windows', function () {
 
         await browser.waitUntil(async () => (await titles()).join() === 'Epsilon,Delta', { timeoutMsg: `order: ${(await titles()).join()}` });
         expect(await members('Pop')).toEqual(['Delta']);
+    });
+
+    // 💡 끄는 동안 붙는 body 신호는 끌고 있는 창(팝아웃 창)의 body에 붙어야 함
+    // (탭 바를 창 이동 영역에서 빼는 CSS 등이 이 신호에 걸려 있어서, 메인 창에만 붙으면 팝아웃 창에서는 효과가 없음)
+    it('marks the pop-out window\'s body while a tab or a group label is dragged in it', async function () {
+        const popout = await moveToNewWindow('Delta');
+        await openNextTo('Delta', ['Epsilon']);
+        await browser.switchToWindow(popout);
+        await createGroup('Delta', 'Pop');
+        const bodyClasses = () => browser.execute(() => ['is-dragging-tab', 'is-dragging-tab-in-tab-bar', 'is-dragging-tab-group'].filter(cls => document.body.classList.contains(cls)));
+
+        await startDrag(tabHeader('Epsilon'));
+        await dragOver(tabHeader('Delta'), 0.3);
+        expect(await bodyClasses()).toEqual(['is-dragging-tab', 'is-dragging-tab-in-tab-bar']);
+        await cancelDrag();
+        expect(await bodyClasses()).toEqual([]);
+
+        await startDrag(label('Pop'));
+        expect(await bodyClasses()).toEqual(['is-dragging-tab-group']);
+        await cancelDrag();
+        expect(await bodyClasses()).toEqual([]);
     });
 
     it('moves a tab from the main window to a pop-out window', async function () {
