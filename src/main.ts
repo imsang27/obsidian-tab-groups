@@ -220,9 +220,20 @@ export default class TabGroupsPlugin extends Plugin {
 
     // 💡 그룹 표시 모양을 메인 창과 열린 팝업 창 모두에 적용합니다. (style이 null이면 걷어 냄)
     applyGroupStyle(style: GroupStyle | null = this.settings.groupStyle) {
-        const docs = new Set<Document>([document]);
-        this.tabContainers().forEach(container => docs.add(container.doc));
-        docs.forEach(doc => applyGroupStyle(doc, style));
+        this.windowDocuments().forEach(doc => applyGroupStyle(doc, style));
+    }
+
+    // 💡 메인 창의 body. 끄는 동안의 신호(is-dragging-tab 등)를 여기에 답니다.
+    // 메인 창 body의 클래스는 옵시디언이 열린 팝아웃 창 body에도 똑같이 달아 주므로 팝아웃 창에서도 통합니다. (popout.e2e)
+    get mainBody(): HTMLElement {
+        return this.app.workspace.containerEl.doc.body;
+    }
+
+    // 💡 메인 창과 열린 팝아웃 창의 document 전부 (팝아웃 창에는 탭이 하나 이상 있어서 탭에서 찾음)
+    windowDocuments(): Document[] {
+        const docs = new Set<Document>([this.app.workspace.containerEl.doc]);
+        this.app.workspace.iterateAllLeaves(leaf => docs.add(leaf.view.containerEl.doc));
+        return [...docs];
     }
 
     // 💡 모든 탭 바(메인 창 + 팝업 창). document만 뒤지면 팝업 창의 탭 바를 놓치므로 탭에서 거꾸로 찾습니다.
@@ -327,6 +338,6 @@ export default class TabGroupsPlugin extends Plugin {
         // 🚨탭 헤더를 원래 모습으로 되돌립니다. (그대로 두면 끈 뒤에도 접힌 그룹의 탭이 숨겨진 채 남음)
         this.layout.clearAllHeaders();
         this.applyGroupStyle(null);
-        document.body.removeClasses(['is-dragging-tab', 'is-dragging-tab-in-tab-bar', 'is-dragging-tab-group']);
+        this.mainBody.removeClasses(['is-dragging-tab', 'is-dragging-tab-in-tab-bar', 'is-dragging-tab-group']);
     }
 }
