@@ -716,3 +716,18 @@ html body.tab-group-vt-dropping .tree-item.vt-is-being-dragged-over:not(#tab-gro
 .tab-group-list-item.is-hidden-group {
     opacity: 0.6;
 }
+
+/* 💡 그룹 라벨 툴팁: 탭 제목을 한 줄에 하나씩, 길면 말줄임표로 자릅니다. 첫 줄(그룹 이름 · 탭 수)은 굵게 */
+.tooltip.tab-group-tooltip {
+    max-width: min(320px, 90vw);
+    white-space: pre;
+    text-align: start;
+    /* 잘라 내되, 상자 밖에 붙은 화살표(.tooltip-arrow)는 보이게 */
+    overflow: clip;
+    overflow-clip-margin: 8px;
+    text-overflow: ellipsis;
+}
+
+.tooltip.tab-group-tooltip::first-line {
+    font-weight: var(--font-semibold);
+}
