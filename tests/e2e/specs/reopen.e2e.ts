@@ -195,6 +195,8 @@ describe('reopening closed tabs', function () {
             await undoClose();
             await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
             await browser.waitUntil(async () => (await stackedOrders()).children.join() === 'Alpha,Beta,Gamma,Delta', { timeoutMsg: `order: ${JSON.stringify(await stackedOrders())}` });
+            // 💡 다시 연 탭의 화면은 노트를 불러오는 동안 잠깐 비어 있음("" 또는 "No file")이라, 제목이 다 찰 때까지 기다림
+            await browser.waitUntil(async () => !(await stackedOrders()).views.some(title => title === '' || title === 'No file'), { timeoutMsg: `views: ${JSON.stringify(await stackedOrders())}` }).catch(() => undefined);
             const orders = await stackedOrders();
             expect(orders.spines).toEqual(orders.children);
             expect(orders.views).toEqual(orders.children);

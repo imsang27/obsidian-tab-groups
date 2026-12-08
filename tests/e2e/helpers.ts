@@ -165,7 +165,12 @@ export async function runCommand(name: string) {
     const input = $('.prompt-input');
     await input.waitForDisplayed();
     await input.setValue(name);
-    await $('.suggestion-item.is-selected').waitForDisplayed();
+    // 💡 목록이 입력을 따라잡기 전에 Enter를 누르면 다른 명령이 실행되므로, 선택된 항목이 그 명령일 때까지 기다림
+    // (접두어 뒤 ": "는 CSS가 그려 글자에 없으므로 공백·콜론을 빼고 비교)
+    const bare = (text: string) => text.replace(/[\s:]/g, '');
+    await browser.waitUntil(async () => bare(await browser.execute(() => document.querySelector('.suggestion-item.is-selected .suggestion-title')?.textContent ?? '')) === bare(name), {
+        timeoutMsg: `the command palette did not select "${name}"`,
+    });
     await browser.keys(Key.Enter);
 }
 
@@ -175,7 +180,9 @@ export async function createGroup(title: string, name: string) {
     await runCommand('Tab Groups: Create tab group from the current tab');
     const input = $('.modal input[type="text"]');
     await input.waitForDisplayed();
-    await browser.keys(name);
+    // 💡 창이 막 열려 입력란에 초점이 아직 없으면 키 입력이 사라지므로, 입력란에 직접 넣고 들어갔는지 본 뒤 Enter
+    await input.setValue(name);
+    await browser.waitUntil(async () => (await input.getValue()) === name, { timeoutMsg: `the group name "${name}" was not typed` });
     await browser.keys(Key.Enter);
     await label(name).waitForExist();
 }
