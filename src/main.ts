@@ -17,6 +17,7 @@ import { registerHiddenTabActivation } from './hidden-tab-activate';
 import { registerExplorerOpen } from './explorer-open';
 import { registerTabMenu } from './tab-menu';
 import { registerCommands, registerGroupSetCommands } from './commands';
+import { registerCli } from './cli';
 import { setLanguage } from './i18n';
 import { internal } from './internal';
 import { TabGroupsSettingTab } from './settings-tab';
@@ -155,6 +156,8 @@ export default class TabGroupsPlugin extends Plugin {
         // ✨ 명령 팔레트·단축키용 명령어
         registerCommands(this);
         registerGroupSetCommands(this);
+        // ✨ 옵시디언 CLI 명령 (1.12.2부터)
+        registerCli(this);
 
         this.settingTab = new TabGroupsSettingTab(this.app, this);
         this.addSettingTab(this.settingTab);
