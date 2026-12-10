@@ -161,19 +161,20 @@ export async function reopenGroup(plugin: TabGroupsPlugin, groupId: string) {
     workspace.setActiveLeaf(opened[0]!, { focus: true });
 }
 
-// ✨ 그룹 끝에 새 탭을 열고 그 탭을 그룹에 넣습니다. (접힌 그룹이면 펼침)
-export async function newTabInGroup(plugin: TabGroupsPlugin, groupId: string) {
+// ✨ 그룹 끝에 새 탭을 열고 그 탭을 그룹에 넣습니다. (접힌 그룹이면 펼침) 열었으면 true
+export async function newTabInGroup(plugin: TabGroupsPlugin, groupId: string): Promise<boolean> {
     const groupData = plugin.groups.get(groupId);
     const leaves = plugin.groupLeaves(groupId);
     const last = leaves[leaves.length - 1];
     const parent = last ? internal(last).parent : null;
-    if (!groupData || !last || !parent) return;
+    if (!groupData || !last || !parent) return false;
     const leaf = plugin.app.workspace.createLeafInParent(parent as unknown as WorkspaceSplit, parent.children.indexOf(last) + 1);
     plugin.leafGroupMap.set(leaf, groupId);
     groupData.isCollapsed = false;
     await plugin.saveSettings();
     plugin.enforcePhysicalSorting();
     plugin.app.workspace.setActiveLeaf(leaf, { focus: true });
+    return true;
 }
 
 // ✨ 그룹을 탭째로 새 창(팝아웃)으로 옮깁니다. 새 창이 처음 만든 빈 탭은 닫고, 접힌 그룹이면 펼침

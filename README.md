@@ -63,6 +63,15 @@ Run these from the command palette, or assign hotkeys in **Settings → Hotkeys*
 * **Save the current groups as a set** / **Open a saved group set** / **Delete a saved group set** (opening adds the set's groups at the end of the current pane. Saving with an existing name replaces that set.)
 * **Restore a deleted group from the trash** (pick the group from a list)
 
+### Command line
+With Obsidian's [command line interface](https://obsidian.md/help/cli) turned on (**Settings → General → Command line interface**), open a new tab at the end of a group by its name, whichever tab you're on:
+
+```
+obsidian tab-groups:new-tab group=Work
+```
+
+It says so if there's no group with that name or the group is hidden.
+
 ## ⚙️ Settings
 ---
 Open **Settings → Community plugins → Tab Groups**.

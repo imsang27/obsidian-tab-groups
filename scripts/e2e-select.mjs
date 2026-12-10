@@ -30,6 +30,7 @@ const EVERYTHING = [
 
 // Source file → the specs that exercise it (spec names without .e2e.ts)
 export const SOURCES = {
+    'src/cli.ts': ['commands'],
     'src/commands.ts': ['commands', 'groups', 'sets', 'trash'],
     'src/explorer-open.ts': ['explorer'],
     'src/group-actions.ts': ['commands', 'groups', 'settings-tab', 'trash'],
