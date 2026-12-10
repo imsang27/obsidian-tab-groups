@@ -1,6 +1,6 @@
 import { Notice, WorkspaceLeaf, WorkspaceSplit } from 'obsidian';
 import type TabGroupsPlugin from './main';
-import { t } from './i18n';
+import { t, tCount } from './i18n';
 import { internal } from './internal';
 import { reopenGroup } from './group-actions';
 import { SavedTab, renameSavedTabs, savedTabFile, snapshotLeaf } from './saved-tabs';
@@ -181,7 +181,7 @@ export async function openGroupSet(plugin: TabGroupsPlugin, set: GroupSet, merge
         if (opened > 0 && saved.isCollapsed) collapse.push(groupId);
     }
 
-    if (missing > 0) new Notice(t('notice.missingTabs', { count: String(missing) }));
+    if (missing > 0) new Notice(tCount('notice.missingTabs', missing, { count: String(missing) }));
     if (!first) return;
     await plugin.saveSettings();
     plugin.enforcePhysicalSorting();

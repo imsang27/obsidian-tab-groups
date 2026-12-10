@@ -153,7 +153,7 @@ export async function reopenGroup(plugin: TabGroupsPlugin, groupId: string) {
         opened.push(leaf);
     }
 
-    if (missing > 0) new Notice(t('notice.missingTabs', { count: String(missing) }));
+    if (missing > 0) new Notice(tCount('notice.missingTabs', missing, { count: String(missing) }));
     if (opened.length === 0) return;
     groupData.isCollapsed = false;
     await plugin.saveSettings();

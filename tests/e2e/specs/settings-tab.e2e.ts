@@ -149,7 +149,7 @@ describe('settings tab', function () {
 
         await createGroup('Alpha', 'Work');
         await openSettings();
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tabs');
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tab');
         await expect(settingItem('Work').$('button=Reopen')).not.toBeExisting();
     });
 
@@ -157,13 +157,13 @@ describe('settings tab', function () {
         await resetWorkspace(['Alpha', 'Beta']);
         await createGroup('Alpha', 'Work');
         await openSettings();
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tabs');
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tab');
 
         // 💡 설정을 연 채 그룹의 마지막 탭을 닫음 (1.14 미만은 설정이 창을 덮어 탭을 직접 누를 수 없어서 명령으로 닫음)
         await browser.executeObsidian(({ app }) => {
             app.workspace.iterateAllLeaves(leaf => { if (leaf.getDisplayText() === 'Alpha') leaf.detach(); });
         });
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('Hidden · 1 saved tabs');
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('Hidden · 1 saved tab');
         await expect(settingItem('Work').$('button=Reopen')).toBeDisplayed();
     });
 
@@ -173,14 +173,14 @@ describe('settings tab', function () {
         await closeTab('Alpha');
         await openSettings();
 
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('Hidden · 1 saved tabs');
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('Hidden · 1 saved tab');
         await settingItem('Work').$('button=Reopen').click();
 
         await inMainWindow(async () => {
             await label('Work').waitForExist();
             await waitForMembers('Work', ['Alpha']);
         });
-        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tabs');
+        await expect(settingItem('Work').$('.setting-item-description')).toHaveText('1 open tab');
     });
 
     it('deletes a group and its tabs after confirming', async function () {

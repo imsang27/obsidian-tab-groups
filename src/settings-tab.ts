@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting, SettingDefinitionItem, requireApiVersion } from 'obsidian';
 import type TabGroupsPlugin from './main';
-import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t } from './i18n';
+import { LANGUAGE_NAMES, Language, LanguageSetting, setLanguage, t, tCount } from './i18n';
 import { GroupStyle } from './group-style';
 import type { LabelTabCount } from './settings';
 import { GROUP_LIST_MODES, GroupListMode } from './group-list';
@@ -369,9 +369,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
     // 💡 숨은 그룹은 "숨김 · 저장된 탭 n개", 그 밖에는 열린 탭 수
     groupDesc(groupId: string): string {
         if (this.plugin.isGroupHidden(groupId)) {
-            return t('settings.hiddenTabs', { count: String(this.plugin.groups.get(groupId)?.tabs.length ?? 0) });
+            const saved = this.plugin.groups.get(groupId)?.tabs.length ?? 0;
+            return tCount('settings.hiddenTabs', saved, { count: String(saved) });
         }
-        return t('settings.openTabs', { count: String(this.plugin.groupLeaves(groupId).length) });
+        const open = this.plugin.groupLeaves(groupId).length;
+        return tCount('settings.openTabs', open, { count: String(open) });
     }
 
     addReopenButton(setting: Setting, groupId: string) {
