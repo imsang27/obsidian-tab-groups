@@ -12,6 +12,9 @@ updates:
       commit-message:
           prefix: '⬆️ build'
           include: scope
+      # 💡 The label workflow skips Dependabot (read-only token), so Dependabot labels and assigns its own pull requests
+      labels: [dependencies, build]
+      assignees: [imsang27]
       groups:
           # Minor and patch updates together in one pull request; each major update gets its own
           npm-minor-and-patch:
@@ -43,6 +46,9 @@ updates:
       commit-message:
           prefix: '⬆️ ci'
           include: scope
+      # 💡 The label workflow skips Dependabot (read-only token), so Dependabot labels and assigns its own pull requests
+      labels: [dependencies, build]
+      assignees: [imsang27]
       groups:
           github-actions:
               patterns: ['*']
