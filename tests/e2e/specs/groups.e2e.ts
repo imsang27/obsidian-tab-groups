@@ -224,13 +224,13 @@ describe('groups', function () {
         await addToGroup('Beta', 'Work');
         await addToGroup('Gamma', 'Work');
         await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
-        expect(await labelTooltip('Work')).toEqual(['Work · 3 tabs', 'Alpha', 'Beta', 'Gamma']);
+        expect(await labelTooltip('Work')).toEqual(['Work · 3 tabs', '• Alpha', '• Beta', '• Gamma']);
 
         // 접힌 그룹도 숨은 탭 제목을 보여 줌
         await selectTab('Delta');
         await label('Work').click();
         await browser.waitUntil(async () => (await tab('Alpha')).hidden);
-        expect(await labelTooltip('Work')).toEqual(['Work · 3 tabs', 'Alpha', 'Beta', 'Gamma']);
+        expect(await labelTooltip('Work')).toEqual(['Work · 3 tabs', '• Alpha', '• Beta', '• Gamma']);
     });
 
     it('follows a renamed note in the label tooltip', async function () {
@@ -243,7 +243,7 @@ describe('groups', function () {
         await rename('Beta.md', 'Beta renamed.md');
         try {
             await browser.waitUntil(async () => (await tabs()).some(info => info.title === 'Beta renamed'));
-            expect(await labelTooltip('Work')).toEqual(['Work · 2 tabs', 'Alpha', 'Beta renamed']);
+            expect(await labelTooltip('Work')).toEqual(['Work · 2 tabs', '• Alpha', '• Beta renamed']);
         } finally {
             await rename('Beta renamed.md', 'Beta.md');
         }
@@ -259,7 +259,7 @@ describe('groups', function () {
             await createGroup(long, 'Work');
             await waitForMembers('Work', [long]);
             // 개수가 하나면 단수형
-            expect(await labelTooltip('Work')).toEqual(['Work · 1 tab', long]);
+            expect(await labelTooltip('Work')).toEqual(['Work · 1 tab', `• ${long}`]);
             const box = await browser.execute(() => {
                 const tooltip = document.querySelector('.tooltip') as HTMLElement;
                 return {
