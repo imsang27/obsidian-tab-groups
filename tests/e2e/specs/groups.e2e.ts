@@ -138,7 +138,7 @@ describe('groups', function () {
     it('opens a note in the new grouped tab even when grouped tabs are locked', async function () {
         await resetWorkspace(['Alpha', 'Beta'], { lockGroupedTabs: true });
         await createGroup('Alpha', 'Work');
-        await runCommand("Tab Groups: Open a new tab in the current tab's group");
+        await runCommand('Tab Groups: Open a new tab in the current group');
         await waitForMembers('Work', ['Alpha', 'New tab']);
 
         // 💡 옵시디언은 지금 탭이 빈 탭이면 새 탭 대신 그 탭을 씀: 빠른 전환기로 연 노트가 그 탭에 열려 그룹에 남음
@@ -278,7 +278,7 @@ describe('groups', function () {
         }
     });
 
-    // 💡 "새 탭을 지금 그룹에 열기" (#111): 그룹 탭을 보고 있을 때 연 새 탭이 그 그룹에 들어감
+    // 💡 "새 탭을 현재 그룹에 열기" (#111): 그룹 탭을 보고 있을 때 연 새 탭이 그 그룹에 들어감
     // 💡 링크를 새 탭으로 열기 (Ctrl+클릭과 같음)
     const openInNewTab = (note: string) => browser.executeObsidian(async ({ app }, note) => { await app.workspace.openLinkText(note, '', true); }, note);
 

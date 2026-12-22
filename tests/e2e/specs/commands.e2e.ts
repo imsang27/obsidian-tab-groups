@@ -53,9 +53,9 @@ describe('commands', function () {
         expect((await tab('Gamma')).hidden).toBe(false);
     });
 
-    it("hides the current tab's group", async function () {
+    it('hides the current group', async function () {
         await selectTab('Beta');
-        await runCommand("Tab Groups: Hide the current tab's group");
+        await runCommand('Tab Groups: Hide the current group');
 
         await browser.waitUntil(async () => !(await tabs()).some(info => info.title === 'Alpha' || info.title === 'Beta'), { timeoutMsg: 'the group was not hidden' });
         await expect(label('Work')).not.toBeExisting();
@@ -96,7 +96,7 @@ describe('CLI', function () {
         expect(await runCli('tab-groups:new-tab', { group: 'Nope' })).toBe('No group named "Nope". Groups: Work, Play');
         expect(await runCli('tab-groups:new-tab', { group: 'true' })).toBe('Give the group name, for example: group=Work');
         await selectTab('Gamma');
-        await runCommand("Tab Groups: Hide the current tab's group");
+        await runCommand('Tab Groups: Hide the current group');
         await browser.waitUntil(async () => !(await tabs()).some(info => info.title === 'Gamma'), { timeoutMsg: 'Play was not hidden' });
         expect(await runCli('tab-groups:new-tab', { group: 'Play' })).toBe('The group "Play" is hidden. Reopen it first.');
         expect((await tabs()).map(info => info.title)).toEqual(['Alpha', 'Beta', 'Delta']);

@@ -52,16 +52,16 @@ Run these from the command palette, or assign hotkeys in **Settings → Hotkeys*
 * **Group tabs by folder** (makes a group for each folder with two or more ungrouped tabs in the current pane, named after the folder)
 * **Add the current tab to a group** (pick the group from a list)
 * **Remove the current tab from its group**
-* **Collapse or expand the current tab's group**
-* **Edit the current tab's group**
-* **Open a new tab in the current tab's group**
-* **Move the current tab's group to a new window**
+* **Collapse or expand the current group**
+* **Edit the current group**
+* **Open a new tab in the current group**
+* **Move the current group to a new window**
 * **Reopen a hidden group** (pick the group from a list)
-* **Hide the current tab's group**
+* **Hide the current group**
 * **Collapse all groups** / **Expand all groups**
 * **Go to the next group** / **Go to the previous group** (the first tab of the next or previous group in the same pane, wrapping around at the ends. A collapsed group expands.)
 * **Save the current groups as a set** / **Open a saved group set** / **Delete a saved group set** (opening adds the set's groups at the end of the current pane. Saving with an existing name replaces that set.)
-* **Restore a deleted group from the trash** (pick the group from a list)
+* **Restore a group from the trash** (pick the group from a list)
 
 ### Command line
 With Obsidian's [command line interface](https://obsidian.md/help/cli) turned on (**Settings → General → Command line interface**), open a new tab at the end of a group by its name, whichever tab you're on:

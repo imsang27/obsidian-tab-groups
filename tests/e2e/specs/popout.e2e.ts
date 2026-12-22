@@ -40,9 +40,9 @@ describe('pop-out windows', function () {
         await expectGroupInNewWindow();
     });
 
-    it('moves the current tab\'s group to a new window from the command palette', async function () {
+    it('moves the current group to a new window from the command palette', async function () {
         await selectTab('Beta');
-        await runCommand("Tab Groups: Move the current tab's group to a new window");
+        await runCommand('Tab Groups: Move the current group to a new window');
         await expectGroupInNewWindow();
     });
 
