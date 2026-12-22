@@ -1,7 +1,7 @@
 import { WorkspaceLeaf } from 'obsidian';
 import type TabGroupsPlugin from './main';
 import { clearGroupHeader, removeLegacyInlineColor, setGroupColor } from './group-style';
-import { InternalTabs, internal } from './internal';
+import { InternalTabs, internal, setTabOrder } from './internal';
 import { SavedTab, nextSavedTabs, snapshotLeaf } from './saved-tabs';
 
 // 💡 trackMoves: 지난 정렬 뒤 탭 하나가 옮겨졌으면(단축키·Pane Relief 등) 그룹 편입·이탈을 먼저 반영 (기본 켜짐)
@@ -130,7 +130,7 @@ export class GroupLayout {
                             const activeHeader = sortedHeaders.find(h => h.classList.contains('is-active'));
                             const activeLeaf = activeHeader ? plugin.findLeafFromHeader(activeHeader) : null;
 
-                            parentGroup.children = sortedLeaves;
+                            setTabOrder(parentGroup, sortedLeaves);
 
                             if (activeLeaf && parentGroup.currentTab !== undefined) {
                                 const newActiveIndex = sortedLeaves.indexOf(activeLeaf);

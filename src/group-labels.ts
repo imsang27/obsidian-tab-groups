@@ -1,9 +1,10 @@
-import { WorkspaceLeaf, WorkspaceSplit } from 'obsidian';
+import { WorkspaceLeaf, WorkspaceSplit, setTooltip } from 'obsidian';
 import type TabGroupsPlugin from './main';
 import type { TabGroupData } from './main';
 import { setGroupColor } from './group-style';
 import { internal } from './internal';
 import { GroupAction } from './ui/group-modals';
+import { t, tCount } from './i18n';
 import { confirmDeleteGroup, moveGroupToNewWindow, newTabInGroup, openEditGroup } from './group-actions';
 
 // ✨ 그룹 라벨: 그룹 맨 앞 탭 앞에 그리고, 클릭하면 접기·펼치기, 우클릭하면 관리 창, 끌면 그룹 통째로 옮기기.
@@ -147,7 +148,7 @@ export class GroupLabels {
             e.dataTransfer!.effectAllowed = 'move';
 
             plugin.draggingGroupId = groupId; // 💡 드래그 시작! 무슨 그룹인지 내장 메모리에 꽉 저장!
-            document.body.classList.add('is-dragging-tab-group'); // 드래그 시작 시 body에 신호 보내기
+            plugin.mainBody.classList.add('is-dragging-tab-group'); // 드래그 시작 시 body에 신호 보내기
             // 크롬처럼 그룹의 탭은 접고 라벨만 끕니다. (반투명 잔상도 라벨 모습 그대로)
             plugin.groupDrag.start(groupId, labelEl);
         });
@@ -156,7 +157,7 @@ export class GroupLabels {
             this.ignoreNextLabelClick = true; // Esc 취소 뒤 버튼을 뗄 때 오는 클릭으로 접힘 상태가 바뀌지 않게
             plugin.stackedDrop.clear();
             plugin.groupDrag.finish(); // 혹시 남은 플레이스홀더를 치우고 숨겼던 그룹을 되돌림
-            document.body.classList.remove('is-dragging-tab-group'); // 드래그 종료 시 body 신호 제거
+            plugin.mainBody.classList.remove('is-dragging-tab-group'); // 드래그 종료 시 body 신호 제거
         });
 
         // 💡 이름은 안쪽 span에 둡니다. (밑줄 모양에서는 바깥 라벨이 탭 바 높이를 채워 밑줄을 그리고, span이 알약 모양)
@@ -171,9 +172,26 @@ export class GroupLabels {
         labelEl.toggleClass('is-collapsed', groupData.isCollapsed);
         setGroupColor(labelEl, groupData.color);
 
+        // 💡 마우스를 올리면 그룹 이름·탭 수와 탭 제목을 보여 줌 (접힌 그룹의 숨은 탭도. 노트 이름이 바뀌면 라벨이 다시 그려져 따라감)
+        // 제목은 한 줄에 하나, 길면 줄 끝을 말줄임표로 (styles.css의 .tab-group-tooltip)
+        setTooltip(labelEl, groupTooltip(plugin, groupId, groupData), { placement: 'bottom', classes: ['tab-group-tooltip'] });
+
         // 리더 탭 앞에 삽입
         container.insertBefore(labelEl, leaderEl);
     }
+}
+
+// 💡 라벨 툴팁 문구: 첫 줄은 "그룹 이름 · 탭 n개"(굵게), 그다음 탭 제목을 탭 바 순서로 "• "를 붙여 한 줄에 하나.
+// 많으면 앞의 몇 개와 "외 n개"만
+const MAX_TOOLTIP_TITLES = 10;
+function groupTooltip(plugin: TabGroupsPlugin, groupId: string, groupData: TabGroupData): string {
+    const leaves = plugin.groupLeaves(groupId);
+    const order = (leaf: WorkspaceLeaf) => internal(leaf).parent?.children.indexOf(leaf) ?? 0;
+    const titles = leaves.sort((a, b) => order(a) - order(b)).map(leaf => leaf.getDisplayText());
+    const count = tCount('group.tooltipTabs', titles.length, { count: String(titles.length) });
+    const lines = [`${groupData.name || t('group.unnamed')} · ${count}`, ...titles.slice(0, MAX_TOOLTIP_TITLES).map(title => `• ${title}`)];
+    if (titles.length > MAX_TOOLTIP_TITLES) lines.push(t('group.tooltipMore', { count: String(titles.length - MAX_TOOLTIP_TITLES) }));
+    return lines.join('\n');
 }
 
 // 💡 선택된 탭 바로 앞 요소(탭이나 라벨)에 표시를 붙입니다. 밑줄 모양에서 그 요소의 밑줄을

@@ -673,3 +673,61 @@ html body.tab-group-vt-dropping .tree-item.vt-is-being-dragged-over:not(#tab-gro
 html body.tab-group-vt-dropping .tree-item.vt-is-being-dragged-over:not(#tab-groups) .is-tab-slot::before {
     background: none;
 }
+
+/* ✨ 그룹 목록 자리를 고르는 세 칸짜리 스위치 (설정 화면) */
+.tab-group-switch {
+    display: inline-flex;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+}
+
+.tab-group-switch .tab-group-switch-option {
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: var(--size-4-1) var(--size-4-3);
+}
+
+.tab-group-switch .tab-group-switch-option + .tab-group-switch-option {
+    border-left: 1px solid var(--background-modifier-border);
+}
+
+.tab-group-switch .tab-group-switch-option.is-active {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+/* ✨ 사이드바의 그룹 목록: 줄마다 그룹 색 점, 이름, 탭 수 */
+.tab-group-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-2);
+}
+
+.tab-group-list-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--tab-group-color);
+}
+
+.tab-group-list-item.is-hidden-group {
+    opacity: 0.6;
+}
+
+/* 💡 그룹 라벨 툴팁: 탭 제목을 한 줄에 하나씩, 길면 말줄임표로 자릅니다. 첫 줄(그룹 이름 · 탭 수)은 굵게 */
+.tooltip.tab-group-tooltip {
+    max-width: min(320px, 90vw);
+    white-space: pre;
+    text-align: start;
+    /* 잘라 내되, 상자 밖에 붙은 화살표(.tooltip-arrow)는 보이게 */
+    overflow: clip;
+    overflow-clip-margin: 8px;
+    text-overflow: ellipsis;
+}
+
+.tooltip.tab-group-tooltip::first-line {
+    font-weight: var(--font-semibold);
+}

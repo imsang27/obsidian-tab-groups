@@ -122,7 +122,7 @@ export class StackedTabs {
             e.dataTransfer?.setData('application/x-tab-group-id', groupId);
             if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
             plugin.draggingGroupId = groupId;
-            document.body.classList.add('is-dragging-tab-group');
+            plugin.mainBody.classList.add('is-dragging-tab-group');
         });
         label.addEventListener('dragend', (e) => {
             e.stopPropagation();
@@ -130,7 +130,7 @@ export class StackedTabs {
             this.lastDragEnd = Date.now();
             plugin.stackedDrop.clear();
             plugin.groupDrag.finish();
-            document.body.classList.remove('is-dragging-tab-group');
+            plugin.mainBody.classList.remove('is-dragging-tab-group');
         });
         return label;
     }

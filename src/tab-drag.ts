@@ -72,7 +72,7 @@ export class TabDragController {
         // 💡 새 창 분리 방지: 탭 바 안쪽은 원래 창 이동 영역(-webkit-app-region: drag)이라,
         // 플레이스홀더나 그 여백에 놓으면 OS가 "창 밖에 놓음"으로 처리해 새 창이 열립니다.
         // 드래그하는 동안에는 탭 바 전체를 no-drag로 바꿉니다 (styles.css).
-        document.body.classList.add('is-dragging-tab');
+        this.plugin.mainBody.classList.add('is-dragging-tab');
     }
 
     onDragOver(e: DragEvent) {
@@ -91,7 +91,7 @@ export class TabDragController {
         // 💡 탭 바 안: 옵시디언 기본 드롭 선(보라색 선)은 CSS로 숨기고 플레이스홀더만 보여 줍니다.
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-        document.body.classList.add('is-dragging-tab-in-tab-bar');
+        this.plugin.mainBody.classList.add('is-dragging-tab-in-tab-bar');
         this.updatePlaceholder(inner, e.clientX);
     }
 
@@ -232,7 +232,7 @@ export class TabDragController {
         this.plugin.stackedTabDrag.finish();
         this.draggedLeaf = null;
         this.draggedHeader = null;
-        document.body.classList.remove('is-dragging-tab');
+        this.plugin.mainBody.classList.remove('is-dragging-tab');
     }
 
     findTabBarInner(target: HTMLElement): HTMLElement | null {
@@ -275,7 +275,7 @@ export class TabDragController {
         this.placeholderEl.remove();
         this.clearJoined();
         this.draggedHeader?.classList.remove('tab-group-drag-source');
-        document.body.classList.remove('is-dragging-tab-in-tab-bar');
+        this.plugin.mainBody.classList.remove('is-dragging-tab-in-tab-bar');
     }
 
     updatePlaceholder(inner: HTMLElement, clientX: number) {

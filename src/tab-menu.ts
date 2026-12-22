@@ -4,7 +4,7 @@ import { t } from './i18n';
 import { addToGroup, createGroupWith, removeFromGroup } from './group-actions';
 import { TAB_SELECTOR, VIEW_SELECTOR } from './vertical-tabs';
 
-// ✨ 탭 우클릭 메뉴(Vertical Tabs 목록의 탭 줄 포함)에 그룹 항목(그룹에서 제외, 다른 그룹에 넣기, 새 탭 그룹 만들기)을 더합니다.
+// ✨ 탭 우클릭 메뉴(Vertical Tabs 목록의 탭 줄 포함)에 그룹 항목(그룹에서 제외, 다른 그룹에 넣기, 새 그룹 만들기)을 더합니다.
 // 옵시디언은 탭 헤더의 file-menu 이벤트에 어떤 탭인지 알려 주지 않으므로, 우클릭한 탭을 먼저 기억해 둡니다.
 // 💡 선택되지 않은 탭을 우클릭하면 옵시디언은 file-menu 없이 짧은 메뉴(닫기 등)만 띄웁니다.
 // 그때는 메뉴가 뜨기 직전(showAtMouseEvent)에 같은 항목을 넣습니다.
@@ -46,10 +46,23 @@ export function registerTabMenu(plugin: TabGroupsPlugin) {
     plugin.register(() => { proto.showAtMouseEvent = showAtMouseEvent; });
 }
 
+// 💡 설정에 따라 메뉴에 바로 넣거나, "탭 그룹 ▸" 하위 메뉴 하나에 묶어 넣습니다. (그룹이 많으면 메뉴가 길어져서, #115)
 function addGroupItems(plugin: TabGroupsPlugin, menu: Menu, targetLeaf: WorkspaceLeaf) {
-    const currentGroupId = plugin.leafGroupMap.get(targetLeaf);
-
     menu.addSeparator();
+    if (!plugin.settings.tabMenuSubmenu) {
+        fillGroupItems(plugin, menu, targetLeaf);
+        return;
+    }
+    menu.addItem((item) => {
+        item.setTitle(t('menu.tabGroup')).setIcon('layers');
+        // 💡 옵시디언 비공개 API: 하위 메뉴 (Vertical Tabs 등도 씀)
+        const submenu = (item as unknown as { setSubmenu(): Menu }).setSubmenu();
+        fillGroupItems(plugin, submenu, targetLeaf);
+    });
+}
+
+function fillGroupItems(plugin: TabGroupsPlugin, menu: Menu, targetLeaf: WorkspaceLeaf) {
+    const currentGroupId = plugin.leafGroupMap.get(targetLeaf);
 
     if (currentGroupId) {
         menu.addItem((item) => {

@@ -3,6 +3,7 @@ import de from './locales/de.json';
 import en from './locales/en.json';
 import es from './locales/es.json';
 import fr from './locales/fr.json';
+import it from './locales/it.json';
 import ja from './locales/ja.json';
 import ko from './locales/ko.json';
 import ptBR from './locales/pt-br.json';
@@ -21,6 +22,7 @@ const LOCALES = {
     de: { name: 'Deutsch', strings: de },
     es: { name: 'Español', strings: es },
     fr: { name: 'Français', strings: fr },
+    it: { name: 'Italiano', strings: it },
     'pt-br': { name: 'Português (Brasil)', strings: ptBR },
     ru: { name: 'Русский', strings: ru },
     ja: { name: '日本語', strings: ja },
@@ -62,4 +64,10 @@ export function t(key: StringKey, vars: Record<string, string> = {}): string {
     const strings: Translation = LOCALES[current].strings;
     const text = strings[key] || en[key];
     return text.replace(/\{(\w+)\}/g, (match, name: string) => vars[name] ?? match);
+}
+
+// 💡 개수가 1이면 단수형 문구(키 + One, 예: "1 tab")를, 아니면 그 키의 문구("2 tabs")를 씁니다.
+type CountKey = { [K in StringKey]: `${K}One` extends StringKey ? K : never }[StringKey];
+export function tCount(key: CountKey, count: number, vars: Record<string, string> = {}): string {
+    return t(count === 1 ? `${key}One` : key, vars);
 }

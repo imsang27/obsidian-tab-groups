@@ -156,8 +156,9 @@ export class VerticalTabsCompat {
     unload() {
         this.observers.forEach(observer => observer.disconnect());
         this.observers.clear();
-        document.querySelectorAll('.tab-group-vt-header').forEach(el => el.remove());
-        document.querySelectorAll<HTMLElement>(TAB_SELECTOR).forEach(item => {
+        const docs = this.plugin.windowDocuments();
+        docs.forEach(doc => doc.querySelectorAll('.tab-group-vt-header').forEach(el => el.remove()));
+        docs.flatMap(doc => [...doc.querySelectorAll<HTMLElement>(TAB_SELECTOR)]).forEach(item => {
             item.removeClasses(MEMBER_CLASSES);
             item.style.removeProperty('--tab-group-color');
         });

@@ -31,7 +31,8 @@ describe('stacked tabs', function () {
 
     // 💡 쌓인 탭의 막대 (탭 바가 아니라 화면 사이에 있음)
     const spine = (title: string) => $(`.workspace-split.mod-root .workspace-tab-container > .workspace-tab-header[aria-label="${title}"]`);
-    const stackedLabel = (name: string) => $('.workspace-split.mod-root .workspace-tab-container').$(`.tab-group-stacked-label*=${name}`);
+    // 💡 쌓인 탭 묶음 안의 라벨 (창을 나누면 탭 묶음이 둘이라 쌓인 쪽만)
+    const stackedLabel = (name: string) => $('.workspace-split.mod-root .workspace-tabs.mod-stacked .workspace-tab-container').$(`.tab-group-stacked-label*=${name}`);
     const rect = async (el: ReturnType<typeof $>) => browser.execute((node: HTMLElement) => {
         const r = node.getBoundingClientRect();
         return { left: r.left, right: r.right, top: r.top };

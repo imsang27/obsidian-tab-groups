@@ -9,12 +9,15 @@ import { StackedGroupDrop } from './stacked-drag';
 import { StackedTabDrag } from './stacked-tab-drag';
 import { GroupLayout, SortingOptions } from './group-layout';
 import { GroupLock } from './group-lock';
+import { GroupTrash } from './group-trash';
+import { GroupList } from './group-list';
 import { TabMoveTracker } from './tab-move';
 import { registerHiddenTabSkip } from './hidden-tab-skip';
 import { registerHiddenTabActivation } from './hidden-tab-activate';
 import { registerExplorerOpen } from './explorer-open';
 import { registerTabMenu } from './tab-menu';
 import { registerCommands, registerGroupSetCommands } from './commands';
+import { registerCli } from './cli';
 import { setLanguage } from './i18n';
 import { internal } from './internal';
 import { TabGroupsSettingTab } from './settings-tab';
@@ -63,6 +66,11 @@ export default class TabGroupsPlugin extends Plugin {
     // ✨ 그룹 탭 잠금(고정) 담당
     lock: GroupLock = new GroupLock(this);
 
+    // ✨ 지운 그룹을 잠시 보관하는 휴지통
+    trash: GroupTrash = new GroupTrash(this);
+    // ✨ 그룹 목록 (리본 버튼 메뉴 또는 사이드바 패널)
+    groupList: GroupList = new GroupList(this);
+
     // ✨ Vertical Tabs 플러그인의 세로 탭 목록에 그룹 표시
     verticalTabs: VerticalTabsCompat = new VerticalTabsCompat(this);
     verticalTabsDrag: VerticalTabsDrag = new VerticalTabsDrag(this);
@@ -101,6 +109,7 @@ export default class TabGroupsPlugin extends Plugin {
                 this.layout.setupObservers();
                 this.enforcePhysicalSorting();
                 this.settingTab?.updateGroups(); // 💡 탭을 닫아 그룹이 숨겨지는 등 목록 내용이 바뀌었을 수 있음
+                this.groupList.refresh();
             }),
         );
 
@@ -126,6 +135,8 @@ export default class TabGroupsPlugin extends Plugin {
         );
 
         this.lock.register();
+        this.trash.register();
+        this.groupList.register();
         this.groupDrop.register();
         this.tabDrag.register();
         this.verticalTabsDrag.register();
@@ -145,6 +156,8 @@ export default class TabGroupsPlugin extends Plugin {
         // ✨ 명령 팔레트·단축키용 명령어
         registerCommands(this);
         registerGroupSetCommands(this);
+        // ✨ 옵시디언 CLI 명령 (1.12.2부터)
+        registerCli(this);
 
         this.settingTab = new TabGroupsSettingTab(this.app, this);
         this.addSettingTab(this.settingTab);
@@ -200,6 +213,7 @@ export default class TabGroupsPlugin extends Plugin {
         });
         await this.saveData(this.settings);
         this.settingTab?.updateGroups();
+        this.groupList.refresh();
     }
 
     // 💡 탭 바를 다시 정리합니다. (여러 모듈이 그룹을 바꾼 뒤 부름. 실제 작업은 group-layout.ts)
@@ -209,9 +223,20 @@ export default class TabGroupsPlugin extends Plugin {
 
     // 💡 그룹 표시 모양을 메인 창과 열린 팝업 창 모두에 적용합니다. (style이 null이면 걷어 냄)
     applyGroupStyle(style: GroupStyle | null = this.settings.groupStyle) {
-        const docs = new Set<Document>([document]);
-        this.tabContainers().forEach(container => docs.add(container.doc));
-        docs.forEach(doc => applyGroupStyle(doc, style));
+        this.windowDocuments().forEach(doc => applyGroupStyle(doc, style));
+    }
+
+    // 💡 메인 창의 body. 끄는 동안의 신호(is-dragging-tab 등)를 여기에 답니다.
+    // 메인 창 body의 클래스는 옵시디언이 열린 팝아웃 창 body에도 똑같이 달아 주므로 팝아웃 창에서도 통합니다. (popout.e2e)
+    get mainBody(): HTMLElement {
+        return this.app.workspace.containerEl.doc.body;
+    }
+
+    // 💡 메인 창과 열린 팝아웃 창의 document 전부 (팝아웃 창에는 탭이 하나 이상 있어서 탭에서 찾음)
+    windowDocuments(): Document[] {
+        const docs = new Set<Document>([this.app.workspace.containerEl.doc]);
+        this.app.workspace.iterateAllLeaves(leaf => docs.add(leaf.view.containerEl.doc));
+        return [...docs];
     }
 
     // 💡 모든 탭 바(메인 창 + 팝업 창). document만 뒤지면 팝업 창의 탭 바를 놓치므로 탭에서 거꾸로 찾습니다.
@@ -260,7 +285,9 @@ export default class TabGroupsPlugin extends Plugin {
 
     // 💡 그룹 삭제 (크롬과 같음): 그룹의 탭을 모두 닫고 그룹 정보도 지웁니다.
     // 크롬처럼 닫은 탭 다시 열기(Ctrl+Shift+T)로 되살릴 수 있습니다. (열린 탭이 없던 그룹은 되살리지 않음)
+    // 휴지통에도 넣어, 나중에 설정이나 명령으로 되살릴 수 있습니다. (#113)
     async deleteGroup(groupId: string) {
+        this.trash.add(groupId);
         const leaves = this.groupLeaves(groupId);
         if (leaves.length > 0) this.reopen.rememberGroupClose(groupId);
         else this.reopen.forget(groupId);
@@ -314,6 +341,6 @@ export default class TabGroupsPlugin extends Plugin {
         // 🚨탭 헤더를 원래 모습으로 되돌립니다. (그대로 두면 끈 뒤에도 접힌 그룹의 탭이 숨겨진 채 남음)
         this.layout.clearAllHeaders();
         this.applyGroupStyle(null);
-        document.body.removeClasses(['is-dragging-tab', 'is-dragging-tab-in-tab-bar', 'is-dragging-tab-group']);
+        this.mainBody.removeClasses(['is-dragging-tab', 'is-dragging-tab-in-tab-bar', 'is-dragging-tab-group']);
     }
 }
