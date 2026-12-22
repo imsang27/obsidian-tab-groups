@@ -103,6 +103,8 @@ describe('reopening closed tabs', function () {
         });
         await openMore(['Epsilon'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']);
         await closeTab('Delta');
+        // 💡 오래된 옵시디언(1.8.7)은 맨 오른쪽이 아니라 보고 있는 탭 옆에 여므로, 마지막 탭을 보고 있게 해 두 버전의 자리를 같게 함
+        await selectTab('Epsilon');
         await undoClose();
         await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Epsilon,Delta', { timeoutMsg: `order: ${(await titles()).join()}` });
         expect((await tab('Delta')).group).toBeNull();
