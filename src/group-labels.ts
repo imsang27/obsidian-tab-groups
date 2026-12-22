@@ -181,7 +181,7 @@ export class GroupLabels {
     }
 }
 
-// 💡 라벨 툴팁 문구: 첫 줄은 "그룹 이름 · 탭 n개"(굵게), 그다음 탭 제목을 탭 바 순서로 한 줄에 하나.
+// 💡 라벨 툴팁 문구: 첫 줄은 "그룹 이름 · 탭 n개"(굵게), 그다음 탭 제목을 탭 바 순서로 "• "를 붙여 한 줄에 하나.
 // 많으면 앞의 몇 개와 "외 n개"만
 const MAX_TOOLTIP_TITLES = 10;
 function groupTooltip(plugin: TabGroupsPlugin, groupId: string, groupData: TabGroupData): string {
@@ -189,7 +189,7 @@ function groupTooltip(plugin: TabGroupsPlugin, groupId: string, groupData: TabGr
     const order = (leaf: WorkspaceLeaf) => internal(leaf).parent?.children.indexOf(leaf) ?? 0;
     const titles = leaves.sort((a, b) => order(a) - order(b)).map(leaf => leaf.getDisplayText());
     const count = tCount('group.tooltipTabs', titles.length, { count: String(titles.length) });
-    const lines = [`${groupData.name || t('group.unnamed')} · ${count}`, ...titles.slice(0, MAX_TOOLTIP_TITLES)];
+    const lines = [`${groupData.name || t('group.unnamed')} · ${count}`, ...titles.slice(0, MAX_TOOLTIP_TITLES).map(title => `• ${title}`)];
     if (titles.length > MAX_TOOLTIP_TITLES) lines.push(t('group.tooltipMore', { count: String(titles.length - MAX_TOOLTIP_TITLES) }));
     return lines.join('\n');
 }
