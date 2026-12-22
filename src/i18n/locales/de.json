@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "Notizen, die aus einem Gruppentab in einem neuen Tab geöffnet werden (auch bei gesperrten Gruppentabs), kommen in diese Gruppe. Der Befehl „Neuer Tab“ öffnet weiterhin am Ende, außerhalb von Gruppen.",
     "settings.goToGroupedTab": "Zum gruppierten Tab mit der Notiz wechseln",
     "settings.goToGroupedTabDesc": "Ist eine im Dateiexplorer angeklickte Notiz bereits in einem gruppierten Tab geöffnet, wechsle zu diesem Tab. Bei gesperrten gruppierten Tabs immer aktiv.",
+    "settings.reopenInPlace": "Geschlossene Tabs an ihrem Platz wieder öffnen",
+    "settings.reopenInPlaceDesc": "Auch Tabs außerhalb von Gruppen werden dort geöffnet, wo sie waren. Wenn aus, werden sie ganz rechts geöffnet, wie in Obsidian.",
     "settings.suggestGroupName": "Namen und Farbe für neue Gruppen vorschlagen",
     "settings.suggestGroupNameDesc": "Trägt den Ordner der Notiz des Tabs als Namen ein und wählt eine Farbe nach diesem Namen, sodass derselbe Ordner dieselbe Farbe bekommt. Beides lässt sich noch ändern.",
     "settings.tabMenuSubmenu": "Gruppeneinträge im Untermenü",

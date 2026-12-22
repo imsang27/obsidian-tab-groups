@@ -8,7 +8,7 @@ import { isStackedContainer, setStackedOrder } from './stacked-order';
 // 옵시디언은 닫은 탭을 다시 열 때 그 탭의 ID를 그대로 되살립니다. 그래서 그룹 탭이 닫힐 때 ID마다 그룹과 자리를 기억해 두었다가,
 // 같은 ID의 탭이 다시 생기면 그 그룹의 원래 자리에 넣습니다. 그사이 그룹이 지워졌으면 같은 이름·색으로 다시 만듭니다.
 // 그룹을 통째로 닫았으면(숨기기·삭제) 그중 한 탭이 다시 열릴 때 나머지 탭도 함께 열어 그룹을 되살립니다.
-// 그룹 밖의 탭도 크롬처럼 닫힌 자리로 되돌립니다. (옵시디언은 맨 오른쪽에 엶)
+// 그룹 밖의 탭도 크롬처럼 닫힌 자리로 되돌립니다. (옵시디언은 맨 오른쪽에 엶. 설정에서 끌 수 있음)
 
 // 💡 옵시디언 비공개 API: 닫은 탭 기록 (맨 앞이 가장 최근, 최대 10개)
 interface UndoEntry {
@@ -179,7 +179,7 @@ export class ReopenClosedTabs {
             if (single) {
                 // 💡 그룹 밖 탭은 그룹에 넣지 않고 자리만 되돌림
                 this.closedSingles.delete(id);
-                this.pendingPlaces.push({ id, groupId: null, order: single });
+                if (plugin.settings.reopenInPlace) this.pendingPlaces.push({ id, groupId: null, order: single });
                 return;
             }
             const closed = this.closedTabs.get(id);

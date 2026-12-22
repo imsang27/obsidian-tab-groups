@@ -36,6 +36,8 @@ export interface TabGroupsSettings {
 	openInGroup: boolean;
 	// 💡 탐색기에서 누른 노트가 이미 그룹 탭에 열려 있으면 그 탭으로 갈지 (잠금이 켜져 있으면 늘 감, #110)
 	goToGroupedTab: boolean;
+	// 💡 그룹 밖 탭도 닫은 탭 다시 열기로 원래 자리에 열지 (끄면 옵시디언 기본대로 맨 오른쪽. 그룹 탭은 늘 그 그룹으로)
+	reopenInPlace: boolean;
 	// 💡 새 그룹 창에 탭 노트의 폴더 이름과 그 이름에서 정한 색을 미리 채울지
 	suggestGroupName: boolean;
 	// 💡 탭 우클릭 메뉴의 그룹 항목을 하위 메뉴 하나("탭 그룹 ▸")로 묶을지 (끄면 메뉴에 바로 나열)
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: TabGroupsSettings = {
 	lockGroupedTabs: false,
 	openInGroup: false,
 	goToGroupedTab: false,
+	reopenInPlace: true,
 	suggestGroupName: false,
 	tabMenuSubmenu: false,
 	groupList: 'off',

@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "Les notes ouvertes dans un nouvel onglet depuis un onglet de groupe (y compris quand les onglets de groupe sont verrouillés) rejoignent ce groupe. La commande Nouvel onglet ouvre toujours à la fin, hors des groupes.",
     "settings.goToGroupedTab": "Aller à l'onglet groupé qui contient déjà la note",
     "settings.goToGroupedTabDesc": "Quand une note cliquée dans l'explorateur de fichiers est déjà ouverte dans un onglet groupé, aller à cet onglet. Toujours actif quand les onglets groupés sont verrouillés.",
+    "settings.reopenInPlace": "Rouvrir les onglets fermés à leur place",
+    "settings.reopenInPlaceDesc": "Les onglets hors des groupes se rouvrent aussi là où ils étaient. Désactivé, ils s'ouvrent tout à droite, comme dans Obsidian.",
     "settings.suggestGroupName": "Suggérer un nom et une couleur pour les nouveaux groupes",
     "settings.suggestGroupNameDesc": "Remplit le nom avec le dossier de la note de l'onglet et choisit une couleur d'après ce nom, pour qu'un même dossier ait toujours la même couleur. Vous pouvez toujours les changer.",
     "settings.tabMenuSubmenu": "Regrouper dans un sous-menu",

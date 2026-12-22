@@ -95,6 +95,25 @@ describe('reopening closed tabs', function () {
         await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
     });
 
+    it('leaves a reopened tab outside groups at the far right when the setting is off', async function () {
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { settings: Record<string, unknown>; saveSettings(): Promise<void> };
+            plugin.settings.reopenInPlace = false;
+            await plugin.saveSettings();
+        });
+        await openMore(['Epsilon'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']);
+        await closeTab('Delta');
+        await undoClose();
+        await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Epsilon,Delta', { timeoutMsg: `order: ${(await titles()).join()}` });
+        expect((await tab('Delta')).group).toBeNull();
+
+        // 💡 그룹에 있던 탭은 설정과 상관없이 그룹의 원래 자리로
+        await closeTab('Beta');
+        await undoClose();
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
+        expect(await titles()).toEqual(['Alpha', 'Beta', 'Gamma', 'Epsilon', 'Delta']);
+    });
+
     it('brings back a group removed when its last tab closed', async function () {
         await browser.executeObsidian(async ({ plugins }) => {
             const plugin = plugins.tabGroups as unknown as { settings: Record<string, unknown>; saveSettings(): Promise<void> };
@@ -243,6 +262,8 @@ describe('reopening closed tabs', function () {
 
             await undoClose();
             await browser.waitUntil(async () => (await stackedOrders()).children.join() === 'Alpha,Beta,Gamma,Delta,Epsilon', { timeoutMsg: `order: ${JSON.stringify(await stackedOrders())}` });
+            // 💡 다시 연 탭의 화면은 노트를 불러오는 동안 잠깐 비어 있음("" 또는 "No file")이라, 제목이 다 찰 때까지 기다림
+            await browser.waitUntil(async () => !(await stackedOrders()).views.some(title => title === '' || title === 'No file'), { timeoutMsg: `views: ${JSON.stringify(await stackedOrders())}` }).catch(() => undefined);
             const orders = await stackedOrders();
             expect(orders.spines).toEqual(orders.children);
             expect(orders.views).toEqual(orders.children);
