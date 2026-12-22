@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "그룹 탭에서 새 탭으로 연 노트(그룹 탭 잠금 중에 연 노트 포함)를 그 그룹에 넣습니다. 새 탭 명령으로 연 탭은 그룹 밖 맨 끝에 열립니다.",
     "settings.goToGroupedTab": "노트가 열린 그룹 탭으로 가기",
     "settings.goToGroupedTabDesc": "탐색기에서 누른 노트가 그룹 탭에 이미 열려 있으면 그 탭으로 갑니다. 그룹 탭 잠금 중에는 항상 이렇게 동작합니다.",
+    "settings.reopenInPlace": "닫은 탭을 원래 자리에 다시 열기",
+    "settings.reopenInPlaceDesc": "그룹에 없던 탭도 닫은 자리에 다시 열립니다. 끄면 옵시디언처럼 맨 오른쪽에 열립니다.",
     "settings.suggestGroupName": "새 그룹의 이름과 색 제안",
     "settings.suggestGroupNameDesc": "탭 노트가 있는 폴더 이름을 그룹 이름으로 미리 채우고, 그 이름에서 색을 골라 같은 폴더면 같은 색이 되게 합니다. 둘 다 바꿀 수 있습니다.",
     "settings.tabMenuSubmenu": "그룹 항목을 하위 메뉴로 묶기",

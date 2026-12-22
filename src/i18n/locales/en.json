@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "Notes opened in a new tab from a grouped tab (including notes opened while grouped tabs are locked) join that group. The New tab command still opens at the end, outside groups.",
     "settings.goToGroupedTab": "Go to the grouped tab that already has the note",
     "settings.goToGroupedTabDesc": "When a note you click in the file explorer is already open in a grouped tab, go to that tab. Always on while grouped tabs are locked.",
+    "settings.reopenInPlace": "Reopen closed tabs in their place",
+    "settings.reopenInPlaceDesc": "Tabs outside groups also reopen where they were. When off, they open at the far right, as in Obsidian.",
     "settings.suggestGroupName": "Suggest a name and color for new groups",
     "settings.suggestGroupNameDesc": "Fill in the folder of the tab's note as the name, with a color picked from that name, so the same folder gets the same color. You can still change both.",
     "settings.tabMenuSubmenu": "Group items in a submenu",

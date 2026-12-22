@@ -1,6 +1,6 @@
 import { $, browser, expect } from '@wdio/globals';
 import { Key } from 'webdriverio';
-import { addToGroup, clickButton, createGroup, groupCount, label, members, resetWorkspace, runCommand, choose, tab, titles, waitForMembers, selectTab } from '../helpers';
+import { addToGroup, clickButton, createGroup, groupCount, label, members, openNextTo, resetWorkspace, runCommand, choose, tab, titles, waitForMembers, selectTab } from '../helpers';
 
 // 💡 닫은 탭 다시 열기(Ctrl+Shift+T)로 연 탭이 원래 그룹·자리로 돌아오는지
 // 시작: [Work] Alpha Beta Gamma | Delta
@@ -63,6 +63,57 @@ describe('reopening closed tabs', function () {
         await browser.waitUntil(async () => (await titles()).includes('Delta'), { timeoutMsg: 'Delta did not reopen' });
         expect((await tab('Delta')).group).toBeNull();
         await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
+    });
+
+    // 💡 그룹 밖 탭도 맨 오른쪽이 아니라 닫힌 자리로
+    async function openMore(notes: string[], expected: string[]) {
+        await openNextTo('Delta', notes);
+        await browser.waitUntil(async () => (await titles()).join() === expected.join(), { timeoutMsg: `tabs didn't open: ${notes.join(', ')}` });
+    }
+
+    it('reopens a closed tab outside groups in the same place', async function () {
+        await openMore(['Epsilon'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']);
+        await closeTab('Delta');
+
+        await undoClose();
+        await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Delta,Epsilon', { timeoutMsg: `order: ${(await titles()).join()}` });
+        expect((await tab('Delta')).group).toBeNull();
+        expect((await tab('Delta')).active).toBe(true);
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
+    });
+
+    it('reopens tabs outside groups closed one after another in their places', async function () {
+        await openMore(['Epsilon', 'Projects/Plan'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Plan']);
+        await closeTab('Delta');
+        await closeTab('Plan');
+
+        await undoClose();
+        await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Epsilon,Plan', { timeoutMsg: `order: ${(await titles()).join()}` });
+        await undoClose();
+        await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Delta,Epsilon,Plan', { timeoutMsg: `order: ${(await titles()).join()}` });
+        expect((await tab('Delta')).group).toBeNull();
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
+    });
+
+    it('leaves a reopened tab outside groups at the far right when the setting is off', async function () {
+        await browser.executeObsidian(async ({ plugins }) => {
+            const plugin = plugins.tabGroups as unknown as { settings: Record<string, unknown>; saveSettings(): Promise<void> };
+            plugin.settings.reopenInPlace = false;
+            await plugin.saveSettings();
+        });
+        await openMore(['Epsilon'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']);
+        await closeTab('Delta');
+        // 💡 오래된 옵시디언(1.8.7)은 맨 오른쪽이 아니라 보고 있는 탭 옆에 여므로, 마지막 탭을 보고 있게 해 두 버전의 자리를 같게 함
+        await selectTab('Epsilon');
+        await undoClose();
+        await browser.waitUntil(async () => (await titles()).join() === 'Alpha,Beta,Gamma,Epsilon,Delta', { timeoutMsg: `order: ${(await titles()).join()}` });
+        expect((await tab('Delta')).group).toBeNull();
+
+        // 💡 그룹에 있던 탭은 설정과 상관없이 그룹의 원래 자리로
+        await closeTab('Beta');
+        await undoClose();
+        await waitForMembers('Work', ['Alpha', 'Beta', 'Gamma']);
+        expect(await titles()).toEqual(['Alpha', 'Beta', 'Gamma', 'Epsilon', 'Delta']);
     });
 
     it('brings back a group removed when its last tab closed', async function () {
@@ -200,6 +251,25 @@ describe('reopening closed tabs', function () {
             const orders = await stackedOrders();
             expect(orders.spines).toEqual(orders.children);
             expect(orders.views).toEqual(orders.children);
+        } finally {
+            await setStacked(false);
+        }
+    });
+
+    it('reopens a closed tab outside groups in its place in stacked tabs mode', async function () {
+        await openMore(['Epsilon'], ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon']);
+        await setStacked(true);
+        try {
+            await closeTab('Delta');
+
+            await undoClose();
+            await browser.waitUntil(async () => (await stackedOrders()).children.join() === 'Alpha,Beta,Gamma,Delta,Epsilon', { timeoutMsg: `order: ${JSON.stringify(await stackedOrders())}` });
+            // 💡 다시 연 탭의 화면은 노트를 불러오는 동안 잠깐 비어 있음("" 또는 "No file")이라, 제목이 다 찰 때까지 기다림
+            await browser.waitUntil(async () => !(await stackedOrders()).views.some(title => title === '' || title === 'No file'), { timeoutMsg: `views: ${JSON.stringify(await stackedOrders())}` }).catch(() => undefined);
+            const orders = await stackedOrders();
+            expect(orders.spines).toEqual(orders.children);
+            expect(orders.views).toEqual(orders.children);
+            expect((await tab('Delta')).group).toBeNull();
         } finally {
             await setStacked(false);
         }

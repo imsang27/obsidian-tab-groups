@@ -60,6 +60,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
                 control: { type: 'toggle', key: 'goToGroupedTab' },
             },
             {
+                name: t('settings.reopenInPlace'),
+                desc: t('settings.reopenInPlaceDesc'),
+                control: { type: 'toggle', key: 'reopenInPlace' },
+            },
+            {
                 name: t('settings.suggestGroupName'),
                 desc: t('settings.suggestGroupNameDesc'),
                 control: { type: 'toggle', key: 'suggestGroupName' },
@@ -136,6 +141,7 @@ export class TabGroupsSettingTab extends PluginSettingTab {
         if (key === 'lockGroupedTabs') await this.changeLockGroupedTabs(value === true);
         if (key === 'openInGroup') await this.changeOpenInGroup(value === true);
         if (key === 'goToGroupedTab') await this.changeGoToGroupedTab(value === true);
+        if (key === 'reopenInPlace') await this.changeReopenInPlace(value === true);
         if (key === 'suggestGroupName') await this.changeSuggestGroupName(value === true);
         if (key === 'tabMenuSubmenu') await this.changeTabMenuSubmenu(value === true);
     }
@@ -196,6 +202,13 @@ export class TabGroupsSettingTab extends PluginSettingTab {
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.goToGroupedTab)
                 .onChange(value => { void this.changeGoToGroupedTab(value); }));
+
+        new Setting(containerEl)
+            .setName(t('settings.reopenInPlace'))
+            .setDesc(t('settings.reopenInPlaceDesc'))
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.reopenInPlace)
+                .onChange(value => { void this.changeReopenInPlace(value); }));
 
         new Setting(containerEl)
             .setName(t('settings.suggestGroupName'))
@@ -441,6 +454,11 @@ export class TabGroupsSettingTab extends PluginSettingTab {
 
     async changeGoToGroupedTab(enabled: boolean) {
         this.plugin.settings.goToGroupedTab = enabled;
+        await this.plugin.saveSettings();
+    }
+
+    async changeReopenInPlace(enabled: boolean) {
+        this.plugin.settings.reopenInPlace = enabled;
         await this.plugin.saveSettings();
     }
 

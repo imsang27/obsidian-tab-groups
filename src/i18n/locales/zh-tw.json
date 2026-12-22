@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "從群組分頁以新分頁開啟的筆記（包括鎖定群組分頁時開啟的筆記）會加入該群組。「新分頁」命令仍在最後、群組之外開啟。",
     "settings.goToGroupedTab": "前往已開啟該筆記的群組分頁",
     "settings.goToGroupedTabDesc": "在檔案總管中點選的筆記已在群組分頁中開啟時，前往該分頁。鎖定群組分頁時一律如此。",
+    "settings.reopenInPlace": "在原位置重新開啟已關閉的分頁",
+    "settings.reopenInPlaceDesc": "群組之外的分頁也會在原位置重新開啟。關閉此選項時，會像 Obsidian 一樣在最右側開啟。",
     "settings.suggestGroupName": "為新群組建議名稱和顏色",
     "settings.suggestGroupNameDesc": "以分頁筆記所在的資料夾名稱作為群組名稱，並依該名稱選擇顏色，同一資料夾一律同一顏色。兩者都可以修改。",
     "settings.tabMenuSubmenu": "將群組項目放入子選單",

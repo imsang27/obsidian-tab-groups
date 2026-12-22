@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "Las notas abiertas en una pestaña nueva desde una pestaña de grupo (también con las pestañas de grupo bloqueadas) se unen a ese grupo. El comando Nueva pestaña sigue abriendo al final, fuera de los grupos.",
     "settings.goToGroupedTab": "Ir a la pestaña agrupada que ya tiene la nota",
     "settings.goToGroupedTabDesc": "Si una nota que pulsas en el explorador de archivos ya está abierta en una pestaña agrupada, ve a esa pestaña. Siempre activo mientras las pestañas agrupadas están bloqueadas.",
+    "settings.reopenInPlace": "Reabrir las pestañas cerradas en su lugar",
+    "settings.reopenInPlaceDesc": "Las pestañas fuera de grupos también se reabren donde estaban. Si está desactivado, se abren al final a la derecha, como en Obsidian.",
     "settings.suggestGroupName": "Sugerir nombre y color para grupos nuevos",
     "settings.suggestGroupNameDesc": "Rellena el nombre con la carpeta de la nota de la pestaña y elige un color según ese nombre, para que la misma carpeta tenga el mismo color. Puedes cambiar ambos.",
     "settings.tabMenuSubmenu": "Agrupar en un submenú",

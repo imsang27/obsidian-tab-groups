@@ -43,6 +43,8 @@
     "settings.openInGroupDesc": "グループのタブから新しいタブで開いたノート（グループタブのロック中に開いたノートを含む）をそのグループに入れます。「新しいタブ」コマンドは末尾のグループ外に開きます。",
     "settings.goToGroupedTab": "ノートが開いているグループのタブへ移動",
     "settings.goToGroupedTabDesc": "ファイルエクスプローラーでクリックしたノートがすでにグループのタブで開いている場合、そのタブへ移動します。グループのタブをロック中は常に有効です。",
+    "settings.reopenInPlace": "閉じたタブを元の位置に開き直す",
+    "settings.reopenInPlaceDesc": "グループ外のタブも元の位置に開き直します。オフにすると、Obsidian と同じく右端に開きます。",
     "settings.suggestGroupName": "新しいグループの名前と色を提案",
     "settings.suggestGroupNameDesc": "タブのノートがあるフォルダー名をグループ名として入力し、その名前から色を選んで同じフォルダーなら同じ色にします。どちらも変更できます。",
     "settings.tabMenuSubmenu": "グループ項目をサブメニューにまとめる",
