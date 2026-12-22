@@ -28,7 +28,7 @@ describe('trash', function () {
         // 💡 닫힌 탭은 잠깐 줄어들며 사라지므로 기다림
         await browser.waitUntil(async () => (await titles()).join() === 'Gamma,Delta', { timeoutMsg: `tabs: ${(await titles()).join()}` });
 
-        await runCommand('Tab Groups: Restore a deleted group from the trash');
+        await runCommand('Tab Groups: Restore a group from the trash');
         await choose('Work');
         await waitForMembers('Work', ['Alpha', 'Beta']);
         expect(await trash()).toEqual([]);
@@ -59,7 +59,7 @@ describe('trash', function () {
         });
         expect(await trash()).toEqual([{ name: 'Work', tabs: 2 }]);
 
-        await runCommand('Tab Groups: Restore a deleted group from the trash');
+        await runCommand('Tab Groups: Restore a group from the trash');
         await choose('Work');
         await waitForMembers('Work', ['Alpha', 'Beta']);
     });
@@ -73,7 +73,7 @@ describe('trash', function () {
         await clickButton('Delete');
         await browser.waitUntil(async () => (await groupCount()) === 1, { timeoutMsg: 'the group stayed' });
 
-        await runCommand('Tab Groups: Restore a deleted group from the trash');
+        await runCommand('Tab Groups: Restore a group from the trash');
         await expect($('.prompt .suggestion-item')).toHaveText(expect.stringContaining('Solo (1 tab · deleted'));
         await browser.keys('Escape');
     });
